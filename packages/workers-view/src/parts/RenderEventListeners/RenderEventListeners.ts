@@ -1,6 +1,13 @@
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 
-export const renderEventListeners = (): readonly any[] => [
+export interface RenderedEventListener {
+  readonly name: number
+  readonly params: readonly string[]
+  readonly preventDefault: boolean
+  readonly stopPropagation?: boolean
+}
+
+export const renderEventListeners = (): readonly RenderedEventListener[] => [
   {
     name: DomEventListenerFunctions.BlurWorkers,
     params: ['handleBlur'],

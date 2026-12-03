@@ -11,7 +11,7 @@ export const getMemoryTrend = (
   if (!first || !last) return undefined
   const elapsed = last.timestamp - first.timestamp
   const difference = last.memory - first.memory
-  if (elapsed <= 0 || difference === 0) return undefined
+  if (difference === 0 || elapsed <= 0) return undefined
   return {
     bytesPerSecond: Math.abs(difference) / (elapsed / 1000),
     direction: difference > 0 ? 'growing' : 'shrinking',

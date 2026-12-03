@@ -2,13 +2,7 @@ import type { DisplayedWorker, VisibleWorker } from '../WorkersState/WorkersStat
 
 export const getVisibleWorkers = (workers: readonly DisplayedWorker[], collapsedWorkerIds: readonly string[]): readonly VisibleWorker[] => {
   const byId = new Map(workers.map((worker) => [worker.id, worker]))
-  const childrenByParent = new Map<string | undefined, DisplayedWorker[]>()
-  for (const worker of workers) {
-    const parentId = worker.parentId && byId.has(worker.parentId) ? worker.parentId : undefined
-    const children = childrenByParent.get(parentId) || []
-    children.push(worker)
-    childrenByParent.set(parentId, children)
-  }
+  const childrenByParent = Map.groupBy(workers, (worker) => (worker.parentId && byId.has(worker.parentId) ? worker.parentId : undefined))
   const collapsed = new Set(collapsedWorkerIds)
   const visible: VisibleWorker[] = []
   const visited = new Set<string>()
@@ -30,10 +24,9 @@ export const getVisibleWorkers = (workers: readonly DisplayedWorker[], collapsed
     const hasChildren = (childrenByParent.get(worker.id)?.length || 0) > 0
     const expanded = hasChildren && !collapsed.has(worker.id)
     visible.push({ ...worker, depth, expanded, hasChildren })
-    if (expanded) {
-      const children = childrenByParent.get(worker.id)!
-      for (const child of children) append(child, depth + 1)
-    }
+    if (!expanded) return
+    const children = childrenByParent.get(worker.id)!
+    for (const child of children) append(child, depth + 1)
   }
   const roots = childrenByParent.get(undefined) || []
   for (const root of roots) append(root, 1)

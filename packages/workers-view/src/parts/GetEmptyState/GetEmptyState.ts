@@ -4,7 +4,7 @@ import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as WorkersViewStrings from '../WorkersViewStrings/WorkersViewStrings.ts'
 
 export const getEmptyState = (workers: readonly DisplayedWorker[], loaded: boolean): readonly VirtualDomNode[] => {
-  if (workers.length > 0 || !loaded) return []
+  if (!loaded || workers.length > 0) return []
   return [
     {
       className: 'WorkersViewEmptyState',
