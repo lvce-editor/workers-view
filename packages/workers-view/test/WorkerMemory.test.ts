@@ -6,11 +6,17 @@ import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as WorkerMemory from '../src/parts/WorkerMemory/WorkerMemory.ts'
 import * as WorkersStates from '../src/parts/WorkersStates/WorkersStates.ts'
 
+interface AttachedSession {
+  readonly runtimeName: string
+  readonly sessionId: string
+  readonly targetId: string
+}
+
 const ports: MessagePort[] = []
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 const fixture = () => {
   const getTargets = jest.fn(async () => ['a', 'b'])
-  const attach = jest.fn(async (ids: readonly string[]) =>
+  const attach = jest.fn<(ids: readonly string[]) => Promise<readonly (AttachedSession | null)[]>>(async (ids) =>
     ids.map((id) => ({ runtimeName: `Worker ${id}`, sessionId: `session-${id}`, targetId: id })),
   )
   const getHeapUsages = jest.fn<(ids: readonly string[]) => Promise<readonly ({ usedSize: number } | null)[]>>(async (ids) =>
@@ -157,7 +163,7 @@ test('cancels initialization before transferring the port if the view closes', a
 
 test('ignores targets that disappear during attachment', async () => {
   const { attach } = fixture()
-  attach.mockResolvedValueOnce([null] as any)
+  attach.mockResolvedValueOnce([null])
   expect(await WorkerMemory.getMemoryUsages(7)).toEqual(Object.create(null))
 })
 

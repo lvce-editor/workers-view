@@ -1,9 +1,10 @@
 import { ViewletCommand } from '@lvce-editor/constants'
 import { diffTree } from '@lvce-editor/virtual-dom-worker'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
 import * as GetWorkersVirtualDom from '../GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
 
-export const renderIncremental = (oldState: WorkersState, newState: WorkersState): readonly any[] => {
+export const renderIncremental = (oldState: WorkersState, newState: WorkersState): RenderCommand => {
   const oldDom = GetWorkersVirtualDom.getWorkersVirtualDom(
     oldState.workers,
     oldState.loaded,

@@ -61,23 +61,23 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   }
   await Command.execute('Workers.setComponentState', workersState)
   const workerRows = table.locator('.WorkersViewWorkerRow')
-  const firstWorkerTrend = workerRows.first().locator('.WorkersViewMemoryTrendGrowing')
+  const firstWorkerRow = workerRows.nth(0)
+  const firstWorkerTrend = firstWorkerRow.locator('.WorkersViewMemoryTrendGrowing')
   await expect(workerRows).toHaveCount(40)
   await expect(firstWorkerTrend).toHaveText('↑ 2.1 kB/s')
   const visibleHeaders = table.locator('.WorkersViewTableHeaderCell')
-  const firstWorkerRow = workerRows.first()
   const firstWorkerCells = firstWorkerRow.locator('.WorkersViewWorkerCell')
   await expect(visibleHeaders).toHaveCount(2)
   await expect(firstWorkerCells).toHaveCount(2)
   await WorkersView.resize(800, 120)
 
-  const memoryHeader = table.locator('.WorkersViewTableHeaderCell:nth-child(2)')
+  const memoryHeader = visibleHeaders.nth(1)
   const secondWorkerRow = workerRows.nth(1)
   const finalWorkerRow = workerRows.nth(39)
   await Command.execute('Viewlet.focusSelector', workersComponent.uid, '[data-sort-column="memory"]')
   await KeyBoard.press('Enter')
   await expect(memoryHeader).toHaveAttribute('aria-sort', 'descending')
-  await expect(workerRows.first()).toHaveAttribute('data-worker-id', '39')
+  await expect(firstWorkerRow).toHaveAttribute('data-worker-id', '39')
   await expect(secondWorkerRow).toHaveAttribute('data-worker-id', '38')
   await expect(finalWorkerRow).toHaveAttribute('data-worker-id', '0')
 
@@ -87,7 +87,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   const [firstChangedWorker, ...otherChangedWorkers] = workers
   const changedWorkers = firstChangedWorker ? [{ ...firstChangedWorker, name: 'Updated Worker' }, ...otherChangedWorkers] : []
   await Command.execute('Workers.setComponentState', { ...workersState, workers: changedWorkers })
-  await expect(workerRows.first()).toContainText('Updated Worker')
+  await expect(firstWorkerRow).toContainText('Updated Worker')
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
   await WorkersView.resize(800, 800)

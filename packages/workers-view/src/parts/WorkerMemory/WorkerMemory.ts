@@ -90,13 +90,12 @@ const synchronizeSessions = async (connection: Connection, invoke: Invoke): Prom
   connection.sessionOrder.splice(0, connection.sessionOrder.length, ...retained)
   if (removed.length > 0) await invoke('WorkerMemory.detach', removed)
   const added = targetIds.filter((targetId) => !Object.hasOwn(connection.sessions, targetId))
-  if (added.length > 0) {
-    const sessions = await invoke<readonly (Session | null)[]>('WorkerMemory.attach', added)
-    for (const session of sessions) {
-      if (!session) continue
-      if (!Object.hasOwn(connection.sessions, session.targetId)) connection.sessionOrder.push(session.targetId)
-      connection.sessions[session.targetId] = session
-    }
+  if (added.length === 0) return
+  const sessions = await invoke<readonly (Session | null)[]>('WorkerMemory.attach', added)
+  for (const session of sessions) {
+    if (!session) continue
+    if (!Object.hasOwn(connection.sessions, session.targetId)) connection.sessionOrder.push(session.targetId)
+    connection.sessions[session.targetId] = session
   }
 }
 

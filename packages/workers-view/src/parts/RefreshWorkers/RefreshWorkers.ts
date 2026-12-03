@@ -1,4 +1,4 @@
-import type { WorkersState } from '../WorkersState/WorkersState.ts'
+import type { TrackedWorker, WorkersState } from '../WorkersState/WorkersState.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 import * as SortWorkers from '../SortWorkers/SortWorkers.ts'
@@ -13,7 +13,7 @@ export const refresh = async (state: WorkersState): Promise<WorkersState> => {
     getMemoryUsages: () =>
       signal?.aborted ? Promise.resolve(Object.create(null) as Record<string, { readonly usedSize: number }>) : WorkerMemory.getMemoryUsages(uid),
     getShowMemoryUsageTrend: async () => (await RendererProcess.invoke('Preferences.get', 'workers.memoryUsageTrend.enabled')) === true,
-    getWorkers: () => RendererProcess.invoke('Workers.getWorkers'),
+    getWorkers: () => RendererProcess.invoke<readonly TrackedWorker[]>('Workers.getWorkers'),
     now: Date.now,
   })
   const latestState = WorkersStates.get(uid)?.newState || state
