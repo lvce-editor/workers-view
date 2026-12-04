@@ -1,4 +1,5 @@
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
+import { Ascending } from '../SortDirection/SortDirection.ts'
 import * as ViewLifetime from '../ViewLifetime/ViewLifetime.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
@@ -15,7 +16,7 @@ export const create = (uid: number, _uri: string, x: number, y: number, width: n
     scrollTop: 0,
     selectedWorkerId: undefined,
     sortColumn: 'name',
-    sortDirection: 'ascending',
+    sortDirection: Ascending,
     uid,
     visibleWorkers: [],
     width,

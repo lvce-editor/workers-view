@@ -1,10 +1,11 @@
-import type { DisplayedWorker, SortColumn, SortDirection } from '../WorkersState/WorkersState.ts'
+import type { DisplayedWorker, SortColumn } from '../WorkersState/WorkersState.ts'
+import { Ascending, type SortDirection } from '../SortDirection/SortDirection.ts'
 
 const compareName = (a: DisplayedWorker, b: DisplayedWorker): number => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
 
 const compare = (a: DisplayedWorker, b: DisplayedWorker, sortColumn: SortColumn | undefined, sortDirection: SortDirection | undefined): number => {
   if (!sortColumn || !sortDirection) return 0
-  const direction = sortDirection === 'ascending' ? 1 : -1
+  const direction = sortDirection === Ascending ? 1 : -1
   if (sortColumn === 'memory' || sortColumn === 'cpu') {
     const aValue = a[sortColumn] ?? null
     const bValue = b[sortColumn] ?? null

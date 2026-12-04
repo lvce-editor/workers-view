@@ -1,16 +1,27 @@
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
 import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
+import { Ascending, Descending } from '../SortDirection/SortDirection.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
-const applyComponentState = (currentState: WorkersState, state: Omit<WorkersState, 'visibleWorkers'>): WorkersState => {
+const legacySortDirections = { ascending: Ascending, descending: Descending } as const
+
+type ComponentState = Omit<WorkersState, 'sortDirection' | 'visibleWorkers'> & {
+  readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
+}
+
+const applyComponentState = (currentState: WorkersState, state: ComponentState): WorkersState => {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     throw new TypeError('Workers state must be an object')
   }
-  const { collapsedWorkerIds = [], uid, workers } = state
+  const { collapsedWorkerIds = [], sortDirection, uid, workers } = state
   if (uid !== currentState.uid) {
     throw new Error(`Workers state uid must remain ${currentState.uid}`)
   }
-  return { ...state, visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds) }
+  return {
+    ...state,
+    sortDirection: typeof sortDirection === 'string' ? legacySortDirections[sortDirection] : sortDirection,
+    visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds),
+  }
 }
 
 export const setComponentState = WorkersStates.wrapCommand(applyComponentState)

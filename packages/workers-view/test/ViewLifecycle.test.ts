@@ -7,6 +7,7 @@ import * as AutoRefresh from '../src/parts/AutoRefresh/AutoRefresh.ts'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import * as GetWorkersVirtualDom from '../src/parts/GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
+import { Ascending, Descending } from '../src/parts/SortDirection/SortDirection.ts'
 import * as WhenExpression from '../src/parts/WhenExpression/WhenExpression.ts'
 import * as WorkersStates from '../src/parts/WorkersStates/WorkersStates.ts'
 
@@ -33,7 +34,7 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
     scrollTop: 0,
     selectedWorkerId: undefined,
     sortColumn: 'name',
-    sortDirection: 'ascending',
+    sortDirection: Ascending,
     uid,
     visibleWorkers: [],
     width: 200,
@@ -44,9 +45,16 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
   const diff = commandMap['Workers.diff2'](uid)
   expect(diff).toEqual([DiffType.RenderDom, DiffType.RenderCss])
   expect(commandMap['Workers.render2'](uid, diff)).toEqual([
-    [ViewletCommand.SetDom2, uid, GetWorkersVirtualDom.getWorkersVirtualDom([], false, PlatformType.Web, undefined, 'name', 'ascending')],
+    [ViewletCommand.SetDom2, uid, GetWorkersVirtualDom.getWorkersVirtualDom([], false, PlatformType.Web, undefined, 'name', Ascending)],
     [ViewletCommand.SetCss, uid, 'width:200px;height:100px;overflow:hidden;'],
   ])
+})
+
+test('converts legacy component state sort directions to numeric values', async () => {
+  create()
+  const state = commandMap['Workers.getComponentState'](uid)
+  await commandMap['Workers.setComponentState'](uid, { ...state, sortDirection: 'descending' })
+  expect(commandMap['Workers.getComponentState'](uid).sortDirection).toBe(Descending)
 })
 
 test('does not consider a view mounted after rendering dimensions only', () => {
@@ -208,7 +216,7 @@ test('refresh preserves a sort selection made while worker data is loading', asy
   await refreshPromise
   const { newState } = WorkersStates.get(uid)
   expect(newState.sortColumn).toBe('name')
-  expect(newState.sortDirection).toBe('descending')
+  expect(newState.sortDirection).toBe(Descending)
   expect(newState.workers.map((worker) => worker.name)).toEqual(['Zulu', 'Alpha'])
 })
 
@@ -226,7 +234,7 @@ test('workers are sorted by name ascending when the view opens and refreshes', a
   create()
   await commandMap['Workers.refresh'](uid)
   const { newState } = WorkersStates.get(uid)
-  expect(newState).toMatchObject({ sortColumn: 'name', sortDirection: 'ascending' })
+  expect(newState).toMatchObject({ sortColumn: 'name', sortDirection: Ascending })
   expect(newState.workers.map((worker) => worker.name)).toEqual(['Alpha', 'Zulu'])
 })
 
@@ -284,7 +292,7 @@ test('sorts memory by default in descending order when its header command is sel
   await commandMap['Workers.sortByMemory'](uid)
   const { newState } = WorkersStates.get(uid)
   expect(newState.sortColumn).toBe('memory')
-  expect(newState.sortDirection).toBe('descending')
+  expect(newState.sortDirection).toBe(Descending)
 })
 
 test('registers the sort event handlers without a refresh button handler', () => {

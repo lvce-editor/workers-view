@@ -1,3 +1,5 @@
+import type { SortDirection } from '../SortDirection/SortDirection.ts'
+
 export interface TrackedWorker {
   readonly id: string
   readonly name: string
@@ -28,7 +30,6 @@ export interface MemorySample {
 }
 
 export type SortColumn = 'cpu' | 'memory' | 'name'
-export type SortDirection = 'ascending' | 'descending'
 
 export interface WorkersState {
   readonly collapsedWorkerIds?: readonly string[]

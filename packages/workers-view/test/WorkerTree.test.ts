@@ -5,6 +5,7 @@ import * as AriaRoles from '../src/parts/AriaRoles/AriaRoles.ts'
 import * as GetVisibleWorkers from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { getWorkersVirtualDom } from '../src/parts/GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
 import * as RenderCss from '../src/parts/RenderCss/RenderCss.ts'
+import { Ascending } from '../src/parts/SortDirection/SortDirection.ts'
 import * as SortWorkers from '../src/parts/SortWorkers/SortWorkers.ts'
 import * as ToggleWorker from '../src/parts/ToggleWorker/ToggleWorker.ts'
 
@@ -16,7 +17,7 @@ const workers: readonly DisplayedWorker[] = [
 ]
 
 test('sorts each branch while keeping Renderer Worker first', () => {
-  const sorted = SortWorkers.sortWorkers(workers, 'name', 'ascending')
+  const sorted = SortWorkers.sortWorkers(workers, 'name', Ascending)
   expect(sorted.map(({ id }) => id)).toEqual(['renderer', 'extension-management', 'extension', 'builtin'])
 })
 
