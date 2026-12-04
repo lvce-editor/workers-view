@@ -2,16 +2,16 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "project": ["*.js", "packages/e2e-integration/src/**/*.ts"],
-      "entry": ["*.js", "packages/e2e-integration/src/**/*.ts"]
+      "project": ["*.js"],
+      "entry": ["*.js"]
     },
     "packages/build": {
       "project": ["src/**/*.js", "src/**/*.ts"],
       "ignoreDependencies": ["@lvce-editor/verror", "esbuild"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts"],
-      "project": ["src/**/*.ts"]
+      "entry": ["src/**/*.ts", "integration/src/**/*.ts"],
+      "project": ["src/**/*.ts", "integration/src/**/*.ts"]
     },
     "packages/workers-view": {
       "entry": ["test/**/*.test.ts"],

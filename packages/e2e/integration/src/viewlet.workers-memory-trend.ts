@@ -19,9 +19,9 @@ interface WorkersState {
 
 export const name = 'viewlet.workers-memory-trend'
 
-export const test: Test = async ({ Command, expect, Locator, QuickPick }) => {
+export const test: Test = async ({ Command, expect, Locator, QuickPick, Settings }) => {
   const preference = 'workers.memoryUsageTrend.enabled'
-  await Command.execute('Preferences.update', { [preference]: true })
+  await Settings.update({ [preference]: true })
   await QuickPick.open()
   await QuickPick.setValue('>workers')
   await QuickPick.selectItem('Developer: Open Workers View')
@@ -41,13 +41,14 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick }) => {
     memorySamples: [{ id: 'stale-worker', memory: 1000, timestamp: Date.now() - 10_000 }],
   })
   await Command.execute('Workers.refresh', component.uid)
-  await expect(Locator('.WorkersViewMemoryTrend')).toHaveCount(0)
+  const memoryTrend = Locator('.WorkersViewMemoryTrend')
+  await expect(memoryTrend).toHaveCount(0)
   const unavailableState = (await Command.execute('ComponentState.getState', component.uid)) as WorkersState
   if (unavailableState.memorySamples.length > 0) throw new Error('Expected unavailable memory to clear trend history')
 
-  await Command.execute('Preferences.update', { [preference]: false })
+  await Settings.update({ [preference]: false })
   await Command.execute('Workers.refresh', component.uid)
-  await expect(Locator('.WorkersViewMemoryTrend')).toHaveCount(0)
+  await expect(memoryTrend).toHaveCount(0)
   const disabledState = (await Command.execute('ComponentState.getState', component.uid)) as WorkersState
   if (disabledState.memorySamples.length > 0) throw new Error('Expected disabling trends to clear trend history')
 }

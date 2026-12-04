@@ -27,10 +27,10 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   })
   const row = Locator('.WorkersViewWorkerRow[data-worker-id="context-menu-test-worker"]')
   await expect(row).toBeVisible()
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Select the actual row before opening its menu.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Select the actual row before opening its menu.
   await row.click()
   await expect(row).toHaveAttribute('aria-selected', 'true')
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Open the row's real context menu.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Open the row's real context menu.
   await row.click({ button: 'right' })
   const terminate = Locator('.MenuItem', { hasText: 'Terminate Worker' })
   await expect(terminate).toBeVisible()
@@ -41,10 +41,10 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   await expect(terminate).toBeHidden()
   // The test worker has no matching runtime target. Terminating this stale ID must
   // leave real workers untouched and refresh the view back to runtime-owned rows.
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Reopen the row's real context menu.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Reopen the row's real context menu.
   await row.click({ button: 'right' })
   await expect(terminate).toBeVisible()
   await ContextMenu.selectItem('Terminate Worker')
   await expect(row).toBeHidden()
-  await expect(Locator('.WorkersView')).toBeVisible()
+  await expect(workersView).toBeVisible()
 }
