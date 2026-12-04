@@ -4,6 +4,7 @@ import type { WorkersState } from '../src/parts/WorkersState/WorkersState.ts'
 import { getVisibleWorkers } from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { handleTableClick } from '../src/parts/HandleTableClick/HandleTableClick.ts'
 import { scrollWorkers } from '../src/parts/ScrollWorkers/ScrollWorkers.ts'
+import { Ascending, Descending } from '../src/parts/SortDirection/SortDirection.ts'
 
 const workers = [
   { id: 'one', memory: 1, name: 'Zulu', runtimeName: 'Zulu' },
@@ -34,10 +35,10 @@ const click = (target: WorkersState, clientX: number, clientY: number): WorkersS
 
 test('sorts the visible columns and maps the former CPU region to heap sorting', () => {
   const sorted = click(state, 150, 210)
-  expect(sorted).toMatchObject({ sortColumn: 'name', sortDirection: 'ascending' })
+  expect(sorted).toMatchObject({ sortColumn: 'name', sortDirection: Ascending })
   expect(click(sorted, 150, 230).selectedWorkerId).toBe('two')
-  expect(click(state, 350, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: 'descending' })
-  expect(click(state, 450, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: 'descending' })
+  expect(click(state, 350, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: Descending })
+  expect(click(state, 450, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: Descending })
   expect(click({ ...state, platform: PlatformType.Web }, 450, 210)).toMatchObject({ sortColumn: 'name' })
   expect(click(state, 99, 210)).toBe(state)
   expect(click(state, 500, 210)).toBe(state)

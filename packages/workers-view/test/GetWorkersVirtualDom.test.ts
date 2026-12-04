@@ -2,6 +2,7 @@ import { expect, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
 import { getVisibleWorkers } from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { getWorkersVirtualDom } from '../src/parts/GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
+import { Descending } from '../src/parts/SortDirection/SortDirection.ts'
 
 const worker = { id: 'worker-1', memory: 1024, name: 'Editor Worker', runtimeName: 'Editor Worker [worker-1]' }
 
@@ -131,7 +132,7 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
 })
 
 test('renders sortable headers and exposes the selected sort direction', () => {
-  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, undefined, 'memory', 'descending')
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, undefined, 'memory', Descending)
   const headers = nodes.filter((node) => node.className === 'WorkersViewTableHeaderCell')
   expect(headers.map((header) => header['aria-sort'])).toEqual(['none', 'descending'])
   const table = nodes.find((node) => node.className === 'WorkersViewTable')

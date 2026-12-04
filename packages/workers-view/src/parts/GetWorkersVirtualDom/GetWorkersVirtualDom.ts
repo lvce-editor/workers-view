@@ -1,6 +1,7 @@
 import { PlatformType } from '@lvce-editor/constants'
 import { VirtualDomElements, type VirtualDomNode } from '@lvce-editor/virtual-dom-worker'
-import type { VisibleWorker } from '../WorkersState/WorkersState.ts'
+import type { SortDirection } from '../SortDirection/SortDirection.ts'
+import type { SortColumn, VisibleWorker } from '../WorkersState/WorkersState.ts'
 import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetEmptyState from '../GetEmptyState/GetEmptyState.ts'
@@ -17,8 +18,8 @@ export const getWorkersVirtualDom = (
   loaded: boolean,
   platform: number,
   error: Error | undefined = undefined,
-  sortColumn: 'cpu' | 'memory' | 'name' | undefined = undefined,
-  sortDirection: 'ascending' | 'descending' | undefined = undefined,
+  sortColumn: SortColumn | undefined = undefined,
+  sortDirection: SortDirection | undefined = undefined,
   selectedWorkerId: string | undefined = undefined,
   hasFocus = false,
 ): readonly VirtualDomNode[] => {

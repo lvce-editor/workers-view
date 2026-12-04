@@ -66,7 +66,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
     loaded: true,
     selectedWorkerId: 'workers-tree-grid-renderer',
     sortColumn: 'name',
-    sortDirection: 'descending',
+    sortDirection: 2,
     uid: component.uid,
     workers,
   })

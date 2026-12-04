@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
 import type { WorkersState } from '../src/parts/WorkersState/WorkersState.ts'
+import { Ascending, Descending } from '../src/parts/SortDirection/SortDirection.ts'
 import { sortHeaderByKeyboard } from '../src/parts/SortHeaderByKeyboard/SortHeaderByKeyboard.ts'
 
 const state = {
@@ -26,8 +27,8 @@ const state = {
 } satisfies WorkersState
 
 test('sorts an activated header from Enter and Space', () => {
-  expect(sortHeaderByKeyboard(state, 'Enter', 'name')).toMatchObject({ sortColumn: 'name', sortDirection: 'ascending' })
-  expect(sortHeaderByKeyboard(state, ' ', 'memory')).toMatchObject({ sortColumn: 'memory', sortDirection: 'descending' })
+  expect(sortHeaderByKeyboard(state, 'Enter', 'name')).toMatchObject({ sortColumn: 'name', sortDirection: Ascending })
+  expect(sortHeaderByKeyboard(state, ' ', 'memory')).toMatchObject({ sortColumn: 'memory', sortDirection: Descending })
 })
 
 test('ignores unsupported keys and columns', () => {
