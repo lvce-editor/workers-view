@@ -1,10 +1,9 @@
 import { ViewletCommand } from '@lvce-editor/constants'
 import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
-import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
 
 export const renderCss = (_oldState: WorkersState, newState: WorkersState): RenderCommand => {
-  const visibleWorkers = GetVisibleWorkers.getVisibleWorkers(newState.workers, newState.collapsedWorkerIds || [])
+  const { visibleWorkers } = newState
   const hasTreeRows = visibleWorkers.some((worker) => worker.depth > 1 || worker.hasChildren)
   const depths = [...new Set(visibleWorkers.map((worker) => worker.depth).filter((depth) => depth > 1))]
   const indentation = depths.map((depth) => `.WorkersViewIndent-${depth}{padding-left:${(depth - 1) * 16}px;}`).join('')

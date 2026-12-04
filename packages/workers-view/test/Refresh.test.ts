@@ -159,7 +159,7 @@ test('keeps memory trends disabled outside Electron and resets history when a wo
   expect(removed.memorySamples).toEqual([])
 
   getWorkers.mockResolvedValue([worker])
-  const recreated = await refresh(removed, services)
+  const recreated = await refresh({ ...state, ...removed, platform: PlatformType.Electron }, services)
   expect(recreated.workers[0].memoryTrend).toBeUndefined()
   expect(recreated.memorySamples).toEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
 })
@@ -198,7 +198,8 @@ test('preserves a worker-list rejection message transported as an object', async
 })
 
 test('clears an old error after a successful refresh', async () => {
-  const result = await refresh({ ...state, error: new Error('Workers unavailable') }, services)
+  const previous = { ...state, error: new Error('Workers unavailable') }
+  const result = await refresh(previous, services)
 
   expect(result.error).toBeUndefined()
   expect(result.workers).toHaveLength(1)
@@ -209,6 +210,6 @@ test('updates CPU usage independently and clears stale values after a failed mea
   const first = await refresh({ ...state, platform: PlatformType.Electron }, services)
   expect(first.workers[0].cpu).toBe(68.5)
   getMemoryUsages.mockRejectedValueOnce(new Error('Debugger disconnected'))
-  const second = await refresh(first, services)
+  const second = await refresh({ ...state, ...first, platform: PlatformType.Electron }, services)
   expect(second.workers[0].cpu).toBeNull()
 })

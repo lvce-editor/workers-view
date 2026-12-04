@@ -35,6 +35,7 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
     sortColumn: 'name',
     sortDirection: 'ascending',
     uid,
+    visibleWorkers: [],
     width: 200,
     workers: [],
     x: 10,
@@ -64,6 +65,7 @@ test('loads workers, commits the rendered state, and disposes the refresh timer 
   const { newState } = WorkersStates.get(uid)
   expect(newState.loaded).toBe(true)
   expect(newState.workers).toEqual([{ ...worker, cpu: null, memory: null }])
+  expect(newState.visibleWorkers).toEqual([{ ...worker, cpu: null, depth: 1, expanded: false, hasChildren: false, memory: null }])
   expect(jest.getTimerCount()).toBe(1)
   commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
   expect(WorkersStates.get(uid).oldState).toBe(WorkersStates.get(uid).newState)
@@ -150,8 +152,10 @@ test('exposes and updates the current component state', async () => {
   const updatedState = { ...state, loaded: true, workers: [{ id: '1', memory: 0, name: 'Worker', runtimeName: 'Worker [1]' }] }
   await commandMap['Workers.setComponentState'](uid, updatedState)
 
-  expect(commandMap['Workers.getComponentState'](uid)).toEqual(updatedState)
-  expect(WorkersStates.get(uid).newState).toEqual(updatedState)
+  expect(commandMap['Workers.getComponentState'](uid)).toEqual({
+    ...updatedState,
+    visibleWorkers: [{ ...updatedState.workers[0], depth: 1, expanded: false, hasChildren: false }],
+  })
 })
 
 test('rejects component state with a changed uid or an invalid value', async () => {
@@ -258,7 +262,9 @@ test('refresh preserves collapse state for workers that remain active', async ()
     collapsedWorkerIds: ['renderer', 'removed-worker'],
   })
   await commandMap['Workers.refresh'](uid)
-  expect(WorkersStates.get(uid).newState.collapsedWorkerIds).toEqual(['renderer'])
+  const { collapsedWorkerIds, visibleWorkers } = WorkersStates.get(uid).newState
+  expect(collapsedWorkerIds).toEqual(['renderer'])
+  expect(visibleWorkers.map(({ id }) => id)).toEqual(['renderer'])
 })
 
 test('refresh falls back to the first remaining worker when selection disappears', async () => {

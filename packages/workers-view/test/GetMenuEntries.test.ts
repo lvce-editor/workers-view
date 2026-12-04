@@ -19,6 +19,7 @@ const state: WorkersState = {
   sortColumn: undefined,
   sortDirection: undefined,
   uid,
+  visibleWorkers: [],
   width: 100,
   workers: [worker],
   x: 0,

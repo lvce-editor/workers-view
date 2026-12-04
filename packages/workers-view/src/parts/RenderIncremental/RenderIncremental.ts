@@ -6,7 +6,7 @@ import * as GetWorkersVirtualDom from '../GetWorkersVirtualDom/GetWorkersVirtual
 
 export const renderIncremental = (oldState: WorkersState, newState: WorkersState): RenderCommand => {
   const oldDom = GetWorkersVirtualDom.getWorkersVirtualDom(
-    oldState.workers,
+    oldState.visibleWorkers,
     oldState.loaded,
     oldState.platform,
     oldState.error,
@@ -14,10 +14,9 @@ export const renderIncremental = (oldState: WorkersState, newState: WorkersState
     oldState.sortDirection,
     oldState.selectedWorkerId,
     oldState.hasFocus,
-    oldState.collapsedWorkerIds,
   )
   const newDom = GetWorkersVirtualDom.getWorkersVirtualDom(
-    newState.workers,
+    newState.visibleWorkers,
     newState.loaded,
     newState.platform,
     newState.error,
@@ -25,7 +24,6 @@ export const renderIncremental = (oldState: WorkersState, newState: WorkersState
     newState.sortDirection,
     newState.selectedWorkerId,
     newState.hasFocus,
-    newState.collapsedWorkerIds,
   )
   return [ViewletCommand.SetPatches, newState.uid, diffTree(oldDom, newDom)]
 }

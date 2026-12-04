@@ -45,7 +45,10 @@ test('retains stable worker selection while toggling an expanded parent', () => 
     collapsedWorkerIds: ['extension-management'],
     selectedWorkerId: 'extension-management',
   })
-  expect(ToggleWorker.toggleWorker(collapsedState, 'extension-management')).toMatchObject({ collapsedWorkerIds: [] })
+  expect(collapsedState.visibleWorkers.map(({ id }) => id)).toEqual(['renderer', 'builtin', 'extension-management'])
+  const expandedState = ToggleWorker.toggleWorker(collapsedState, 'extension-management')
+  expect(expandedState.collapsedWorkerIds).toEqual([])
+  expect(expandedState.visibleWorkers.map(({ id }) => id)).toEqual(['renderer', 'builtin', 'extension-management', 'extension'])
 })
 
 test('orphaned workers remain visible as roots', () => {
@@ -62,7 +65,7 @@ test('keeps cyclic worker metadata reachable', () => {
 })
 
 test('renders tree grid levels and accessible disclosure controls', () => {
-  const nodes = getWorkersVirtualDom(workers, true, PlatformType.Web, undefined, undefined, undefined, 'renderer', false)
+  const nodes = getWorkersVirtualDom(GetVisibleWorkers.getVisibleWorkers(workers, []), true, PlatformType.Web)
   const rows = nodes.filter((node) => node.className?.startsWith('WorkersViewWorkerRow'))
   expect(rows.map((row) => [row.ariaLevel, row.ariaExpanded])).toEqual([
     [1, true],
@@ -72,14 +75,15 @@ test('renders tree grid levels and accessible disclosure controls', () => {
   ])
   expect(nodes.filter((node) => node.className === 'WorkersViewDisclosure')).toHaveLength(2)
   expect(nodes.find((node) => node.className === 'WorkersViewTable')?.role).toBe(AriaRoles.TreeGrid)
-  const collapsed = getWorkersVirtualDom(workers, true, PlatformType.Web, undefined, undefined, undefined, 'extension-management', false, [
-    'extension-management',
-  ])
+  const collapsed = getWorkersVirtualDom(GetVisibleWorkers.getVisibleWorkers(workers, ['extension-management']), true, PlatformType.Web)
   expect(collapsed.filter((node) => node.className === 'WorkersViewDisclosure').map((node) => node.textContent)).toEqual(['▾', '▸'])
 })
 
 test('adds indentation CSS for nested rows', () => {
-  const css = RenderCss.renderCss({} as WorkersState, { height: 100, uid: 1, width: 100, workers } as unknown as WorkersState)[2]
+  const css = RenderCss.renderCss(
+    {} as WorkersState,
+    { height: 100, uid: 1, visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, []), width: 100 } as unknown as WorkersState,
+  )[2]
   expect(css).toContain('.WorkersViewIndent-2{padding-left:16px;}')
   expect(css).toContain('.WorkersViewDisclosure')
 })

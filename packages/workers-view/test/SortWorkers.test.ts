@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
 import type { DisplayedWorker, WorkersState } from '../src/parts/WorkersState/WorkersState.ts'
+import { getVisibleWorkers } from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import * as SortWorkers from '../src/parts/SortWorkers/SortWorkers.ts'
 import * as ToggleSort from '../src/parts/SortWorkers/ToggleSort.ts'
 
@@ -22,6 +23,7 @@ const state: WorkersState = {
   sortColumn: undefined,
   sortDirection: undefined,
   uid: 1,
+  visibleWorkers: getVisibleWorkers(workers, []),
   width: 200,
   workers,
   x: 0,

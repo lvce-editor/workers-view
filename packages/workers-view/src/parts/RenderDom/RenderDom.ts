@@ -7,7 +7,7 @@ export const renderDom = (_oldState: WorkersState, newState: WorkersState): Rend
   ViewletCommand.SetDom2,
   newState.uid,
   GetWorkersVirtualDom.getWorkersVirtualDom(
-    newState.workers,
+    newState.visibleWorkers,
     newState.loaded,
     newState.platform,
     newState.error,
@@ -15,6 +15,5 @@ export const renderDom = (_oldState: WorkersState, newState: WorkersState): Rend
     newState.sortDirection,
     newState.selectedWorkerId,
     newState.hasFocus,
-    newState.collapsedWorkerIds,
   ),
 ]

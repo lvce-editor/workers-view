@@ -44,6 +44,7 @@ export interface WorkersState {
   readonly sortColumn: SortColumn | undefined
   readonly sortDirection: SortDirection | undefined
   readonly uid: number
+  readonly visibleWorkers: readonly VisibleWorker[]
   readonly width: number
   readonly workers: readonly DisplayedWorker[]
   readonly x: number
