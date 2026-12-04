@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: lvce-editor/lvce-editor
-          ref: 8675e519d0f9f453918a4a520326212134b30c96
+          ref: 030fa40e08f82bc0dcfcfb9d016ee429c42dc753
           path: .tmp/lvce-integration
       - uses: actions/setup-node@v6
         with:

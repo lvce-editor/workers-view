@@ -6,13 +6,16 @@ import * as GetDisclosureButton from '../GetDisclosureButton/GetDisclosureButton
 import * as GetMemoryCell from '../GetMemoryCell/GetMemoryCell.ts'
 import * as GetRowClassName from '../GetRowClassName/GetRowClassName.ts'
 
+const nameCellClassName = mergeClassNames('WorkersViewWorkerCell', 'WorkersViewNameCell')
+
 export const getWorkerRow = (worker: VisibleWorker, showMemory: boolean, selected: boolean, hasFocus: boolean): readonly VirtualDomNode[] => {
   const className = GetRowClassName.getRowClassName(selected, hasFocus)
   const cells: VirtualDomNode[] = [
     {
       childCount: worker.hasChildren ? 2 : 1,
-      className: mergeClassNames('WorkersViewWorkerCell', 'WorkersViewNameCell', `WorkersViewIndent-${worker.depth}`),
+      className: nameCellClassName,
       ...(!worker.synthetic && { 'data-contextMenuWorkerId': worker.id }),
+      paddingLeft: worker.depth > 1 ? `${(worker.depth - 1) * 16}px` : undefined,
       role: AriaRoles.Cell,
       type: VirtualDomElements.Td,
     },
