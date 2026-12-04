@@ -201,9 +201,17 @@ test('keeps heap results aligned with sessions when target names are integer-lik
 
 test('reconnects after the main process closes the port', async () => {
   const { send } = fixture()
-  await WorkerMemory.getMemoryUsages(7)
+  const OriginalMessageChannel = MessageChannel
+  const channel = new OriginalMessageChannel()
+  const createChannel = jest.spyOn(globalThis, 'MessageChannel').mockImplementation(() => channel)
+  try {
+    await WorkerMemory.getMemoryUsages(7)
+  } finally {
+    createChannel.mockRestore()
+  }
+  const closed = new Promise((resolve) => channel.port1.addEventListener('close', resolve, { once: true }))
   ports[0].close()
-  await new Promise((resolve) => setTimeout(resolve, 20))
+  await closed
   await WorkerMemory.getMemoryUsages(7)
   expect(send).toHaveBeenCalledTimes(2)
 })
