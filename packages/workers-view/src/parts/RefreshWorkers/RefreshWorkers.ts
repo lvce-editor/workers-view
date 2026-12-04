@@ -1,4 +1,5 @@
 import type { TrackedWorker, WorkersState } from '../WorkersState/WorkersState.ts'
+import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 import * as SortWorkers from '../SortWorkers/SortWorkers.ts'
@@ -20,17 +21,21 @@ export const refresh = async (state: WorkersState): Promise<WorkersState> => {
   const { selectedWorkerId, sortColumn, sortDirection } = latestState
   const selectedWorkerExists = refreshedState.workers.some((worker) => worker.id === selectedWorkerId)
   const workerIds = new Set(refreshedState.workers.map((worker) => worker.id))
+  const collapsedWorkerIds = (latestState.collapsedWorkerIds || []).filter((id) => workerIds.has(id))
+  const workers = SortWorkers.sortWorkers(refreshedState.workers, sortColumn, sortDirection)
   let nextSelectedWorkerId = selectedWorkerId
   if (!selectedWorkerExists && selectedWorkerId) {
     nextSelectedWorkerId = refreshedState.workers[0]?.id
   }
   return {
+    ...state,
     ...refreshedState,
-    collapsedWorkerIds: (latestState.collapsedWorkerIds || []).filter((id) => workerIds.has(id)),
+    collapsedWorkerIds,
     hasFocus: latestState.hasFocus,
     selectedWorkerId: nextSelectedWorkerId,
     sortColumn,
     sortDirection,
-    workers: SortWorkers.sortWorkers(refreshedState.workers, sortColumn, sortDirection),
+    visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds),
+    workers,
   }
 }

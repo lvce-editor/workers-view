@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
+import { getVisibleWorkers } from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { getWorkersVirtualDom } from '../src/parts/GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
 
 const worker = { id: 'worker-1', memory: 1024, name: 'Editor Worker', runtimeName: 'Editor Worker [worker-1]' }
@@ -31,10 +32,12 @@ const getDirectChildren = (nodes: ReturnType<typeof getWorkersVirtualDom>, class
   return children
 }
 
+const visibleWorkers = getVisibleWorkers([worker], [])
+
 test('gives every element a stable class in loading, populated, and empty states', () => {
   expect(everyElementHasClassName(getWorkersVirtualDom([], false, PlatformType.Web))).toBe(true)
-  expect(everyElementHasClassName(getWorkersVirtualDom([worker], true, PlatformType.Web))).toBe(true)
-  expect(everyElementHasClassName(getWorkersVirtualDom([worker], true, PlatformType.Electron))).toBe(true)
+  expect(everyElementHasClassName(getWorkersVirtualDom(visibleWorkers, true, PlatformType.Web))).toBe(true)
+  expect(everyElementHasClassName(getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron))).toBe(true)
   expect(everyElementHasClassName(getWorkersVirtualDom([], true, PlatformType.Web))).toBe(true)
   expect(everyElementHasClassName(getWorkersVirtualDom([], true, PlatformType.Electron))).toBe(true)
 })
@@ -42,7 +45,7 @@ test('gives every element a stable class in loading, populated, and empty states
 test('declares the actual number of root children in every view state', () => {
   const states = [
     getWorkersVirtualDom([], false, PlatformType.Web),
-    getWorkersVirtualDom([worker], true, PlatformType.Web),
+    getWorkersVirtualDom(visibleWorkers, true, PlatformType.Web),
     getWorkersVirtualDom([], true, PlatformType.Web),
     getWorkersVirtualDom([], true, PlatformType.Web, new Error('Workers unavailable')),
   ]
@@ -50,7 +53,7 @@ test('declares the actual number of root children in every view state', () => {
 })
 
 test('wraps the table and empty state while keeping errors at the view level', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Electron, new Error('Workers unavailable'), undefined, undefined, worker.id)
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, new Error('Workers unavailable'), undefined, undefined, worker.id)
   expect(getDirectChildren(nodes, 'WorkersView').map((node) => node.className)).toEqual(['WorkersViewError', 'WorkersViewTableContainer'])
   expect(getDirectChildren(nodes, 'WorkersViewTableContainer').map((node) => node.className)).toEqual(['WorkersViewTable'])
   const tableChildren = getDirectChildren(nodes, 'WorkersViewTable')
@@ -71,7 +74,7 @@ test('wraps the table and empty state while keeping errors at the view level', (
 })
 
 test('uses PascalCase class names for every Workers view element', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Electron, new Error('Workers unavailable'))
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, new Error('Workers unavailable'))
   expect(nodes.map((node) => node.className)).toEqual([
     'WorkersView',
     'WorkersViewError',
@@ -91,18 +94,22 @@ test('uses PascalCase class names for every Workers view element', () => {
 })
 
 test('shows a heap column in Electron and leaves missing measurements unavailable', () => {
-  const nodes = getWorkersVirtualDom([{ ...worker, memory: null }], true, PlatformType.Electron)
+  const nodes = getWorkersVirtualDom(getVisibleWorkers([{ ...worker, memory: null }], []), true, PlatformType.Electron)
   expect(nodes.some((node) => node.textContent === 'Heap use')).toBe(true)
   expect(nodes.some((node) => node.textContent === 'Unavailable')).toBe(true)
 })
 
 test('formats worker memory in Electron', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Electron)
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron)
   expect(nodes.some((node) => node.textContent === '1.0 KiB')).toBe(true)
 })
 
 test('renders accessible red growth and green shrinkage rates beside heap usage', () => {
-  const growing = getWorkersVirtualDom([{ ...worker, memoryTrend: { bytesPerSecond: 2100, direction: 'growing' } }], true, PlatformType.Electron)
+  const growing = getWorkersVirtualDom(
+    getVisibleWorkers([{ ...worker, memoryTrend: { bytesPerSecond: 2100, direction: 'growing' } }], []),
+    true,
+    PlatformType.Electron,
+  )
   expect(growing.find((node) => node.className === 'WorkersViewMemoryTrend WorkersViewMemoryTrendGrowing')).toMatchObject({
     ariaLabel: 'Memory growing at 2.1 kB/s',
     textContent: '↑ 2.1 kB/s',
@@ -112,7 +119,11 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
     'WorkersViewWorkerCell',
   ])
 
-  const shrinking = getWorkersVirtualDom([{ ...worker, memoryTrend: { bytesPerSecond: 1024, direction: 'shrinking' } }], true, PlatformType.Electron)
+  const shrinking = getWorkersVirtualDom(
+    getVisibleWorkers([{ ...worker, memoryTrend: { bytesPerSecond: 1024, direction: 'shrinking' } }], []),
+    true,
+    PlatformType.Electron,
+  )
   expect(shrinking.find((node) => node.className === 'WorkersViewMemoryTrend WorkersViewMemoryTrendShrinking')).toMatchObject({
     ariaLabel: 'Memory shrinking at 1.0 kB/s',
     textContent: '↓ 1.0 kB/s',
@@ -120,7 +131,7 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
 })
 
 test('renders sortable headers and exposes the selected sort direction', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Electron, undefined, 'memory', 'descending')
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, undefined, 'memory', 'descending')
   const headers = nodes.filter((node) => node.className === 'WorkersViewTableHeaderCell')
   expect(headers.map((header) => header['aria-sort'])).toEqual(['none', 'descending'])
   const table = nodes.find((node) => node.className === 'WorkersViewTable')
@@ -133,7 +144,7 @@ test('renders sortable headers and exposes the selected sort direction', () => {
 })
 
 test('marks the selected worker without rendering an inline context menu', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Electron, undefined, undefined, undefined, worker.id, true)
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, undefined, undefined, undefined, worker.id, true)
   const row = nodes.find((node) => node.className?.includes('WorkersViewWorkerRow'))
   expect(row).toMatchObject({
     'aria-selected': true,
@@ -144,7 +155,7 @@ test('marks the selected worker without rendering an inline context menu', () =>
 })
 
 test('shows only worker names outside Electron', () => {
-  const nodes = getWorkersVirtualDom([worker], true, PlatformType.Web)
+  const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Web)
   expect(nodes.some((node) => node.textContent === 'Editor Worker')).toBe(true)
   expect(nodes.some((node) => node.textContent === 'Heap use')).toBe(false)
   expect(nodes.some((node) => node.textContent === '1.0 KiB')).toBe(false)
@@ -157,7 +168,7 @@ test('shows an empty state after the first refresh', () => {
 
 test('does not show an empty state while loading or when a worker is present', () => {
   expect(getWorkersVirtualDom([], false, PlatformType.Web).some((node) => node.textContent === 'No workers are running.')).toBe(false)
-  expect(getWorkersVirtualDom([worker], true, PlatformType.Electron).some((node) => node.textContent === 'No workers are running.')).toBe(false)
+  expect(getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron).some((node) => node.textContent === 'No workers are running.')).toBe(false)
 })
 
 test('renders an error message with an alert role', () => {
@@ -166,7 +177,7 @@ test('renders an error message with an alert role', () => {
 })
 
 test('uses the existing English strings by default', () => {
-  const nodes = getWorkersVirtualDom([{ ...worker, memory: null }], true, PlatformType.Electron)
+  const nodes = getWorkersVirtualDom(getVisibleWorkers([{ ...worker, memory: null }], []), true, PlatformType.Electron)
   expect(nodes.some((node) => node.textContent === 'Workers')).toBe(false)
   expect(nodes.some((node) => node.className === 'WorkersViewRefreshButton')).toBe(false)
   expect(nodes.some((node) => node.textContent === 'Name')).toBe(true)
@@ -177,11 +188,11 @@ test('uses the existing English strings by default', () => {
 })
 
 test('hides CPU data and keeps only Name and Heap use in Electron by default', () => {
-  const nodes = getWorkersVirtualDom([{ ...worker, cpu: 70.123 }], true, PlatformType.Electron)
+  const nodes = getWorkersVirtualDom(getVisibleWorkers([{ ...worker, cpu: 70.123 }], []), true, PlatformType.Electron)
   expect(nodes.some((node) => node.textContent === 'CPU (%)')).toBe(false)
   expect(nodes.some((node) => node.textContent === '70.1')).toBe(false)
   expect(nodes.filter((node) => node.className === 'WorkersViewTableHeaderButton').map((node) => node['data-sortColumn'])).toEqual(['name', 'memory'])
   expect(getDirectChildren(nodes, 'WorkersViewTableHeaderRow')).toHaveLength(2)
   expect(getDirectChildren(nodes, 'WorkersViewWorkerRow')).toHaveLength(2)
-  expect(getWorkersVirtualDom([worker], true, PlatformType.Web).some((node) => node.textContent === 'CPU (%)')).toBe(false)
+  expect(getWorkersVirtualDom(visibleWorkers, true, PlatformType.Web).some((node) => node.textContent === 'CPU (%)')).toBe(false)
 })

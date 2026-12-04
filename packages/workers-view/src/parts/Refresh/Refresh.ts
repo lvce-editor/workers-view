@@ -12,13 +12,20 @@ export interface RefreshServices {
   readonly now: () => number
 }
 
-export const refresh = async (state: WorkersState, services: RefreshServices): Promise<WorkersState> => {
+type RefreshInput = Pick<WorkersState, 'memorySamples' | 'platform' | 'sortColumn' | 'sortDirection' | 'workers'>
+type RefreshResult = Pick<WorkersState, 'error' | 'loaded' | 'memorySamples' | 'workers'>
+
+export const refresh = async (state: RefreshInput, services: RefreshServices): Promise<RefreshResult> => {
   const { memorySamples: previousSamples = [], platform, sortColumn, sortDirection, workers: previousWorkers } = state
   let workers: readonly TrackedWorker[]
   try {
     workers = await services.getWorkers()
   } catch (error) {
-    return { ...state, error: ToError.toError(error), loaded: true, workers: previousWorkers.map((worker) => ({ ...worker, cpu: null })) }
+    return {
+      error: ToError.toError(error),
+      loaded: true,
+      workers: previousWorkers.map((worker) => ({ ...worker, cpu: null })),
+    }
   }
   let usages: Readonly<Record<string, { readonly usedSize: number; readonly cpu?: number | null }>> = Object.create(null) as Record<
     string,
@@ -77,7 +84,6 @@ export const refresh = async (state: WorkersState, services: RefreshServices): P
     memorySamples.push(...samples)
   }
   return {
-    ...state,
     error: undefined,
     loaded: true,
     memorySamples,

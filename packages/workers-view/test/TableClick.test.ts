@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { PlatformType } from '@lvce-editor/constants'
 import type { WorkersState } from '../src/parts/WorkersState/WorkersState.ts'
+import { getVisibleWorkers } from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { handleTableClick } from '../src/parts/HandleTableClick/HandleTableClick.ts'
 import { scrollWorkers } from '../src/parts/ScrollWorkers/ScrollWorkers.ts'
 
@@ -22,6 +23,7 @@ const state = {
   sortColumn: undefined,
   sortDirection: undefined,
   uid: 1,
+  visibleWorkers: getVisibleWorkers(workers, []),
   width: 400,
   workers,
   x: 100,
@@ -31,7 +33,9 @@ const state = {
 const click = (target: WorkersState, clientX: number, clientY: number): WorkersState => handleTableClick(target, clientX, clientY, target.width)
 
 test('sorts the visible columns and maps the former CPU region to heap sorting', () => {
-  expect(click(state, 150, 210)).toMatchObject({ sortColumn: 'name', sortDirection: 'ascending' })
+  const sorted = click(state, 150, 210)
+  expect(sorted).toMatchObject({ sortColumn: 'name', sortDirection: 'ascending' })
+  expect(click(sorted, 150, 230).selectedWorkerId).toBe('two')
   expect(click(state, 350, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: 'descending' })
   expect(click(state, 450, 210)).toMatchObject({ sortColumn: 'memory', sortDirection: 'descending' })
   expect(click({ ...state, platform: PlatformType.Web }, 450, 210)).toMatchObject({ sortColumn: 'name' })
@@ -53,7 +57,7 @@ test('selects the displayed row after error and scrolling offsets', () => {
 test('ignores clicks outside the table rows and header', () => {
   expect(click(state, 150, 199)).toBe(state)
   expect(click(state, 150, 400)).toBe(state)
-  expect(click({ ...state, workers: [] }, 150, 230)).toMatchObject({ sortColumn: undefined })
+  expect(click({ ...state, visibleWorkers: [], workers: [] }, 150, 230)).toMatchObject({ sortColumn: undefined })
 })
 
 test('tracks scroll position', () => {

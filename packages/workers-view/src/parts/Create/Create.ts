@@ -17,6 +17,7 @@ export const create = (uid: number, _uri: string, x: number, y: number, width: n
     sortColumn: 'name',
     sortDirection: 'ascending',
     uid,
+    visibleWorkers: [],
     width,
     workers: [],
     x,

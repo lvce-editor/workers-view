@@ -1,15 +1,13 @@
-import type { WorkersState } from '../WorkersState/WorkersState.ts'
-import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
+import type { VisibleWorker, WorkersState } from '../WorkersState/WorkersState.ts'
 import * as ToggleWorker from '../ToggleWorker/ToggleWorker.ts'
 
 const navigateTree = (
   state: WorkersState,
   key: string,
-  visibleWorkers: ReturnType<typeof GetVisibleWorkers.getVisibleWorkers>,
   currentIndex: number,
-  selectedWorker: (typeof visibleWorkers)[number] | undefined,
+  selectedWorker: VisibleWorker | undefined,
 ): WorkersState | undefined => {
-  const { workers } = state
+  const { visibleWorkers, workers } = state
   if (key === 'ArrowRight' && selectedWorker?.hasChildren) {
     return selectedWorker.expanded
       ? { ...state, hasFocus: true, selectedWorkerId: visibleWorkers[currentIndex + 1].id }
@@ -24,12 +22,11 @@ const navigateTree = (
 }
 
 export const navigateWorkers = (state: WorkersState, key: string): WorkersState => {
-  const { collapsedWorkerIds, selectedWorkerId, workers } = state
-  const visibleWorkers = GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds || [])
+  const { selectedWorkerId, visibleWorkers } = state
   if (visibleWorkers.length === 0) return state
   const currentIndex = visibleWorkers.findIndex((worker) => worker.id === selectedWorkerId)
   const selectedWorker = visibleWorkers[currentIndex]
-  const treeState = navigateTree(state, key, visibleWorkers, currentIndex, selectedWorker)
+  const treeState = navigateTree(state, key, currentIndex, selectedWorker)
   if (treeState) return treeState
   let nextIndex: number
   switch (key) {
