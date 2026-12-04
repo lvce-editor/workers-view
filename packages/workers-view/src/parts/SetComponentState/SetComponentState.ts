@@ -1,11 +1,12 @@
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
 import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
 import { Ascending, Descending } from '../SortDirection/SortDirection.ts'
+import { viewLifetime } from '../WorkersState/WorkersState.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
 const legacySortDirections = { ascending: Ascending, descending: Descending } as const
 
-type ComponentState = Omit<WorkersState, 'sortDirection' | 'visibleWorkers'> & {
+type ComponentState = Omit<WorkersState, 'sortDirection' | 'visibleWorkers' | typeof viewLifetime> & {
   readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
 }
 
@@ -20,6 +21,7 @@ const applyComponentState = (currentState: WorkersState, state: ComponentState):
   return {
     ...state,
     sortDirection: typeof sortDirection === 'string' ? legacySortDirections[sortDirection] : sortDirection,
+    [viewLifetime]: currentState[viewLifetime],
     visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds),
   }
 }

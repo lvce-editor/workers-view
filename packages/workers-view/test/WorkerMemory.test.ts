@@ -48,6 +48,7 @@ afterEach(() => {
   commandMap['Workers.dispose'](7)
   for (const port of ports) port.close()
   ports.length = 0
+  jest.useRealTimers()
 })
 
 test('caches names and sessions while batching each refresh over one dedicated port', async () => {
@@ -145,6 +146,28 @@ test('does not open a port or restart polling when disposed during worker discov
   await loading
   expect(send).not.toHaveBeenCalled()
   expect(WorkersStates.get(7)).toBeUndefined()
+})
+
+test('a replaced view cannot open a memory port, start polling, or update the replacement', async () => {
+  jest.useFakeTimers()
+  const { send } = fixture()
+  const workers = Promise.withResolvers<readonly unknown[]>()
+  RendererProcess.set(createMockRpc({ commandMap: { 'Workers.getWorkers': () => workers.promise } }))
+  commandMap['Workers.create'](7, '', 0, 0, 200, 100, PlatformType.Electron, '')
+  await commandMap['Workers.setComponentState'](7, structuredClone(commandMap['Workers.getComponentState'](7)))
+  const loading = commandMap['Workers.loadContent'](7)
+
+  commandMap['Workers.create'](7, '', 0, 0, 300, 100, PlatformType.Web, '')
+  workers.resolve([])
+  await loading
+
+  expect(send).not.toHaveBeenCalled()
+  expect(jest.getTimerCount()).toBe(0)
+  expect(commandMap['Workers.getComponentState'](7)).toMatchObject({ loaded: false, width: 300 })
+
+  await commandMap['Workers.loadContent'](7)
+  expect(commandMap['Workers.getComponentState'](7).loaded).toBe(true)
+  expect(jest.getTimerCount()).toBe(1)
 })
 
 test('cancels initialization before transferring the port if the view closes', async () => {
