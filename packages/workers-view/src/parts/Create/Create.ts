@@ -1,9 +1,10 @@
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
-import * as ViewLifetime from '../ViewLifetime/ViewLifetime.ts'
+import * as Dispose from '../Dispose/Dispose.ts'
+import { viewLifetime } from '../WorkersState/WorkersState.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
 export const create = (uid: number, _uri: string, x: number, y: number, width: number, height: number, platform: number, _assetDir: string): void => {
-  ViewLifetime.create(uid)
+  Dispose.dispose(uid)
   const state: WorkersState = {
     domRendered: false,
     error: undefined,
@@ -17,6 +18,7 @@ export const create = (uid: number, _uri: string, x: number, y: number, width: n
     sortColumn: 'name',
     sortDirection: 'ascending',
     uid,
+    [viewLifetime]: new AbortController(),
     visibleWorkers: [],
     width,
     workers: [],

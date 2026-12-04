@@ -3,13 +3,14 @@ import * as GetVisibleWorkers from '../GetVisibleWorkers/GetVisibleWorkers.ts'
 import * as Refresh from '../Refresh/Refresh.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 import * as SortWorkers from '../SortWorkers/SortWorkers.ts'
-import * as ViewLifetime from '../ViewLifetime/ViewLifetime.ts'
 import * as WorkerMemory from '../WorkerMemory/WorkerMemory.ts'
+import { viewLifetime } from '../WorkersState/WorkersState.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
 export const refresh = async (state: WorkersState): Promise<WorkersState> => {
   const { uid } = state
-  const signal = ViewLifetime.get(uid)
+  const signal = state[viewLifetime]?.signal
+  if (signal?.aborted) return state
   const refreshedState = await Refresh.refresh(state, {
     getMemoryUsages: () =>
       signal?.aborted ? Promise.resolve(Object.create(null) as Record<string, { readonly usedSize: number }>) : WorkerMemory.getMemoryUsages(uid),
@@ -17,6 +18,7 @@ export const refresh = async (state: WorkersState): Promise<WorkersState> => {
     getWorkers: () => RendererProcess.invoke<readonly TrackedWorker[]>('Workers.getWorkers'),
     now: Date.now,
   })
+  if (signal?.aborted) return state
   const latestState = WorkersStates.get(uid)?.newState || state
   const { selectedWorkerId, sortColumn, sortDirection } = latestState
   const selectedWorkerExists = refreshedState.workers.some((worker) => worker.id === selectedWorkerId)

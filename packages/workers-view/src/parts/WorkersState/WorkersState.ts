@@ -30,6 +30,9 @@ export interface MemorySample {
 export type SortColumn = 'cpu' | 'memory' | 'name'
 export type SortDirection = 'ascending' | 'descending'
 
+// The lifetime follows state snapshots locally. Symbol keys are omitted from RPC snapshots.
+export const viewLifetime = Symbol('workersViewLifetime')
+
 export interface WorkersState {
   readonly collapsedWorkerIds?: readonly string[]
   readonly domRendered: boolean
@@ -44,6 +47,7 @@ export interface WorkersState {
   readonly sortColumn: SortColumn | undefined
   readonly sortDirection: SortDirection | undefined
   readonly uid: number
+  readonly [viewLifetime]?: AbortController | undefined
   readonly visibleWorkers: readonly VisibleWorker[]
   readonly width: number
   readonly workers: readonly DisplayedWorker[]

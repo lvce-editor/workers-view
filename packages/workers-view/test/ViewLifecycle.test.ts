@@ -22,7 +22,7 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
   create()
   const { newState, oldState } = WorkersStates.get(uid)
   expect(oldState).toBe(newState)
-  expect(newState).toEqual({
+  expect(structuredClone(newState)).toEqual({
     domRendered: false,
     error: undefined,
     hasFocus: false,
@@ -189,6 +189,28 @@ test('automatic refresh preserves an error until a manual refresh succeeds', asy
   expect(WorkersStates.get(uid).newState.error).toBeUndefined()
   await commandMap['Workers.autoRefresh'](uid)
   expect(getWorkers).toHaveBeenCalledTimes(2)
+})
+
+test('a termination finishing after view replacement does not refresh the replacement', async () => {
+  const termination = Promise.withResolvers<void>()
+  const getWorkers = jest.fn(() => [])
+  RendererProcess.set(
+    createMockRpc({
+      commandMap: { 'Workers.getWorkers': getWorkers, 'Workers.terminate': () => termination.promise },
+    }),
+  )
+  create()
+  const state = structuredClone(commandMap['Workers.getComponentState'](uid))
+  const worker = { id: 'target', memory: null, name: 'Worker', runtimeName: 'Worker' }
+  await commandMap['Workers.setComponentState'](uid, { ...state, workers: [worker] })
+  const pending = commandMap['Workers.terminateWorker'](uid, worker.id)
+
+  create()
+  termination.resolve()
+  await pending
+
+  expect(getWorkers).not.toHaveBeenCalled()
+  expect(commandMap['Workers.getComponentState'](uid).loaded).toBe(false)
 })
 
 test('refresh preserves a sort selection made while worker data is loading', async () => {
