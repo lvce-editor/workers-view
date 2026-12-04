@@ -63,7 +63,7 @@ test('wraps the table and empty state while keeping errors at the view level', (
     'WorkersViewWorkerRow WorkersViewWorkerRowSelected WorkersViewWorkerRowBlurred',
   ])
   expect(getDirectChildren(nodes, 'WorkersViewWorkerRow').map((node) => node.className)).toEqual([
-    'WorkersViewWorkerCell WorkersViewNameCell WorkersViewIndent-1',
+    'WorkersViewWorkerCell WorkersViewNameCell',
     'WorkersViewWorkerCell',
   ])
 
@@ -87,7 +87,7 @@ test('uses PascalCase class names for every Workers view element', () => {
     'WorkersViewTableHeaderCell',
     'WorkersViewTableHeaderButton',
     'WorkersViewWorkerRow',
-    'WorkersViewWorkerCell WorkersViewNameCell WorkersViewIndent-1',
+    'WorkersViewWorkerCell WorkersViewNameCell',
     'WorkersViewWorkerName',
     'WorkersViewWorkerCell',
   ])
@@ -116,7 +116,7 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
     textContent: '↑ 2.1 kB/s',
   })
   expect(getDirectChildren(growing, 'WorkersViewWorkerRow').map(({ className }) => className)).toEqual([
-    'WorkersViewWorkerCell WorkersViewNameCell WorkersViewIndent-1',
+    'WorkersViewWorkerCell WorkersViewNameCell',
     'WorkersViewWorkerCell',
   ])
 

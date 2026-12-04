@@ -78,6 +78,10 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await expect(row('workers-tree-grid-extension-management')).toHaveAttribute('aria-level', '2')
   await expect(row('workers-tree-grid-panel')).toHaveAttribute('aria-level', '2')
   await expect(row('workers-tree-grid-eslint')).toHaveAttribute('aria-level', '3')
+  const indentedNameCell = (id: string, padding: number): ReturnType<typeof table.locator> =>
+    row(id).locator(`.WorkersViewNameCell[style*="padding-left: ${padding}px"]`)
+  await expect(indentedNameCell('workers-tree-grid-editor', 16)).toBeVisible()
+  await expect(indentedNameCell('workers-tree-grid-eslint', 32)).toBeVisible()
   await expect(row('workers-tree-grid-eslint-evaluation')).toHaveAttribute('aria-level', '3')
   await expect(row('workers-tree-grid-eslint-module-resolution')).toHaveAttribute('aria-level', '3')
 
@@ -106,6 +110,6 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await expect(row('workers-tree-grid-extension-management')).toHaveAttribute('aria-expanded', 'false')
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Exercise the real disclosure control.
   await row('workers-tree-grid-extension-management').locator('.WorkersViewDisclosure').click()
-  await expect(row('workers-tree-grid-eslint')).toBeVisible()
+  await expect(indentedNameCell('workers-tree-grid-eslint', 32)).toBeVisible()
   await expect(row('workers-tree-grid-extension-management')).toHaveAttribute('aria-expanded', 'true')
 }

@@ -4,7 +4,6 @@ import type { DisplayedWorker, WorkersState } from '../src/parts/WorkersState/Wo
 import * as AriaRoles from '../src/parts/AriaRoles/AriaRoles.ts'
 import * as GetVisibleWorkers from '../src/parts/GetVisibleWorkers/GetVisibleWorkers.ts'
 import { getWorkersVirtualDom } from '../src/parts/GetWorkersVirtualDom/GetWorkersVirtualDom.ts'
-import * as RenderCss from '../src/parts/RenderCss/RenderCss.ts'
 import { Ascending } from '../src/parts/SortDirection/SortDirection.ts'
 import * as SortWorkers from '../src/parts/SortWorkers/SortWorkers.ts'
 import * as ToggleWorker from '../src/parts/ToggleWorker/ToggleWorker.ts'
@@ -74,19 +73,12 @@ test('renders tree grid levels and accessible disclosure controls', () => {
     [2, true],
     [3, undefined],
   ])
+  const nameCells = nodes.filter((node) => node.className === 'WorkersViewWorkerCell WorkersViewNameCell')
+  expect(nameCells.map((cell) => cell.paddingLeft)).toEqual([undefined, '16px', '16px', '32px'])
   expect(nodes.filter((node) => node.className === 'WorkersViewDisclosure')).toHaveLength(2)
   expect(nodes.find((node) => node.className === 'WorkersViewTable')?.role).toBe(AriaRoles.TreeGrid)
   const collapsed = getWorkersVirtualDom(GetVisibleWorkers.getVisibleWorkers(workers, ['extension-management']), true, PlatformType.Web)
   expect(collapsed.filter((node) => node.className === 'WorkersViewDisclosure').map((node) => node.textContent)).toEqual(['▾', '▸'])
-})
-
-test('adds indentation CSS for nested rows', () => {
-  const css = RenderCss.renderCss(
-    {} as WorkersState,
-    { height: 100, uid: 1, visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, []), width: 100 } as unknown as WorkersState,
-  )[2]
-  expect(css).toContain('.WorkersViewIndent-2{padding-left:16px;}')
-  expect(css).toContain('.WorkersViewDisclosure')
 })
 
 test('ignores disclosure requests for missing and leaf workers', () => {
