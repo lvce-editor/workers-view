@@ -8,11 +8,12 @@ interface ComponentInfo {
 export const name = 'viewlet.workers-component-state'
 
 export const test: Test = async ({ Command, Editor, expect, Locator, Main, QuickPick }) => {
+  const workersView = Locator('.WorkersView')
   const openWorkers = async (): Promise<void> => {
     await QuickPick.open()
     await QuickPick.setValue('>workers')
     await QuickPick.selectItem('Developer: Open Workers View')
-    await expect(Locator('.WorkersView')).toBeVisible()
+    await expect(workersView).toBeVisible()
   }
 
   await openWorkers()
@@ -55,7 +56,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
   if (updatedState.workers.every((worker) => worker.name !== 'Inspector Worker')) {
     throw new Error(`Expected Workers state update, got: ${JSON.stringify(updatedState.workers)}`)
   }
-  await expect(Locator('.WorkersView')).toContainText('Inspector Worker')
+  await expect(workersView).toContainText('Inspector Worker')
 
   await Command.execute('Workers.refresh', component.uid)
   const refreshedState = await Command.execute('ComponentState.getState', component.uid)

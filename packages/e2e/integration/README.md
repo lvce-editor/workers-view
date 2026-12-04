@@ -7,7 +7,7 @@ The workflow preserves the original CI commands, settings, and platform restrict
 Build this repository, install the pinned application's dependencies and Chromium, then run:
 
 ```sh
-node packages/e2e-integration/prepare.mjs /path/to/disposable/lvce-editor
+node packages/e2e/integration/prepare.mjs /path/to/disposable/lvce-editor
 cd /path/to/disposable/lvce-editor/packages/extension-host-worker-tests
 npm run e2e:headless --
 ```

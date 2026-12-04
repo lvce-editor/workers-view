@@ -13,6 +13,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await QuickPick.selectItem('Developer: Open Workers View')
 
   const workersView = Locator('.WorkersView')
+  const focusedElement = Locator(':focus')
   const table = workersView.locator('.WorkersViewTable')
   await expect(table).toBeVisible()
   const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
@@ -40,7 +41,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   const rowB = table.locator('[data-worker-id="worker-b"]')
   const rowC = table.locator('[data-worker-id="worker-c"]')
   await Command.execute('Viewlet.focusSelector', component.uid, '.WorkersViewTable')
-  await expect(Locator(':focus')).toHaveAttribute('class', 'WorkersViewTable')
+  await expect(focusedElement).toHaveAttribute('class', 'WorkersViewTable')
   await expect(rowA).toHaveAttribute('class', 'WorkersViewWorkerRow WorkersViewWorkerRowSelected WorkersViewWorkerRowFocused')
   await KeyBoard.press('ArrowDown')
   await expect(rowB).toHaveAttribute('aria-selected', 'true')
@@ -58,17 +59,17 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await KeyBoard.press('ArrowUp')
   await expect(rowB).toHaveAttribute('aria-selected', 'true')
 
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Exercise actual row selection after keyboard focus.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Exercise actual row selection after keyboard focus.
   await rowA.click()
   await expect(rowA).toHaveAttribute('aria-selected', 'true')
-  const nameHeaderButton = table.locator('.WorkersViewTableHeaderButton').first()
+  const nameHeaderButton = table.locator('.WorkersViewTableHeaderButton').nth(0)
   await expect(nameHeaderButton).toHaveText('Name')
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Sorting must preserve selection by worker id.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Sorting must preserve selection by worker id.
   await nameHeaderButton.click()
   await expect(rowA).toHaveAttribute('aria-selected', 'true')
 
   await Command.execute('Viewlet.focusSelector', component.uid, '.WorkersViewTableHeaderButton')
-  await expect(Locator(':focus')).toHaveAttribute('class', 'WorkersViewTableHeaderButton')
+  await expect(focusedElement).toHaveAttribute('class', 'WorkersViewTableHeaderButton')
   await KeyBoard.press('ArrowDown')
   await expect(rowA).toHaveAttribute('aria-selected', 'true')
 
@@ -80,10 +81,11 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
     workers: [],
   })
   await Command.execute('Viewlet.focusSelector', component.uid, '.WorkersViewTable')
-  await expect(Locator(':focus')).toHaveAttribute('class', 'WorkersViewTable')
+  await expect(focusedElement).toHaveAttribute('class', 'WorkersViewTable')
   await KeyBoard.press('ArrowDown')
   await KeyBoard.press('ArrowUp')
   await KeyBoard.press('Home')
   await KeyBoard.press('End')
-  await expect(table.locator('.WorkersViewWorkerRow')).toHaveCount(0)
+  const workerRows = table.locator('.WorkersViewWorkerRow')
+  await expect(workerRows).toHaveCount(0)
 }

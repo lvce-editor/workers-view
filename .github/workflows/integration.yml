@@ -45,7 +45,7 @@ jobs:
         working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
         run: npx playwright install --with-deps chromium
       - name: Prepare owned integration tests
-        run: node packages/e2e-integration/prepare.mjs .tmp/lvce-integration
+        run: node packages/e2e/integration/prepare.mjs .tmp/lvce-integration
       - name: Test Workers view memory polling in Electron
         if: matrix.os == 'ubuntu-24.04'
         run: xvfb-run -a node scripts/test-workers-memory.mjs

@@ -82,7 +82,8 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await expect(row('workers-tree-grid-eslint-module-resolution')).toHaveAttribute('aria-level', '3')
 
   await Command.execute('Viewlet.focusSelector', component.uid, '.WorkersViewTable')
-  await expect(Locator(':focus')).toHaveAttribute('class', 'WorkersViewTable')
+  const focusedElement = Locator(':focus')
+  await expect(focusedElement).toHaveAttribute('class', 'WorkersViewTable')
   await expect(row('workers-tree-grid-renderer')).toHaveAttribute(
     'class',
     'WorkersViewWorkerRow WorkersViewWorkerRowSelected WorkersViewWorkerRowFocused',
@@ -103,7 +104,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   await expect(row('workers-tree-grid-editor')).toBeVisible()
   await expect(row('workers-tree-grid-syntax-highlighting')).toBeVisible()
   await expect(row('workers-tree-grid-extension-management')).toHaveAttribute('aria-expanded', 'false')
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- Exercise the real disclosure control.
+  // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- Exercise the real disclosure control.
   await row('workers-tree-grid-extension-management').locator('.WorkersViewDisclosure').click()
   await expect(row('workers-tree-grid-eslint')).toBeVisible()
   await expect(row('workers-tree-grid-extension-management')).toHaveAttribute('aria-expanded', 'true')
