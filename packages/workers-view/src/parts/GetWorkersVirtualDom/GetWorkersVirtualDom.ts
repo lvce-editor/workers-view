@@ -5,13 +5,11 @@ import type { SortColumn, VisibleWorker } from '../WorkersState/WorkersState.ts'
 import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as GetEmptyState from '../GetEmptyState/GetEmptyState.ts'
+import * as GetErrorDom from '../GetErrorDom/GetErrorDom.ts'
 import * as GetHeaderCell from '../GetHeaderCell/GetHeaderCell.ts'
 import * as GetWorkerRow from '../GetWorkerRow/GetWorkerRow.ts'
 import * as TabIndex from '../TabIndex/TabIndex.ts'
 import * as WorkersViewStrings from '../WorkersViewStrings/WorkersViewStrings.ts'
-
-const getError = (error: Error | undefined): readonly VirtualDomNode[] =>
-  error ? [{ className: 'WorkersViewError', role: AriaRoles.Alert, textContent: error.message, type: VirtualDomElements.P }] : []
 
 export const getWorkersVirtualDom = (
   visibleWorkers: readonly VisibleWorker[],
@@ -43,7 +41,7 @@ export const getWorkersVirtualDom = (
     tabIndex: TabIndex.Focusable,
     type: VirtualDomElements.Table,
   }
-  const errorDom = getError(error)
+  const errorDom = GetErrorDom.getErrorDom(error)
   const emptyDom = GetEmptyState.getEmptyState(visibleWorkers, loaded)
   const tableContainer = {
     childCount: 1 + emptyDom.length,
