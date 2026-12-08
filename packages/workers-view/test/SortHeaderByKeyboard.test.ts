@@ -7,10 +7,13 @@ import { sortHeaderByKeyboard } from '../src/parts/SortHeaderByKeyboard/SortHead
 const state = {
   domRendered: false,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 200,
   loaded: true,
   platform: PlatformType.Electron,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: undefined,
   sortColumn: undefined,

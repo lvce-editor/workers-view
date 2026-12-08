@@ -6,20 +6,34 @@ import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
 const legacySortDirections = { ascending: Ascending, descending: Descending } as const
 
-type ComponentState = Omit<WorkersState, 'sortDirection' | 'visibleWorkers' | typeof viewLifetime> & {
-  readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
-}
+type LayoutHeight = 'errorHeight' | 'headerHeight' | 'rowHeight'
+
+type ComponentState = Omit<WorkersState, LayoutHeight | 'sortDirection' | 'visibleWorkers' | typeof viewLifetime> &
+  Partial<Pick<WorkersState, LayoutHeight>> & {
+    readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
+  }
 
 const applyComponentState = (currentState: WorkersState, state: ComponentState): WorkersState => {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     throw new TypeError('Workers state must be an object')
   }
-  const { collapsedWorkerIds = [], sortDirection, uid, workers } = state
+  const {
+    collapsedWorkerIds = [],
+    errorHeight = currentState.errorHeight,
+    headerHeight = currentState.headerHeight,
+    rowHeight = currentState.rowHeight,
+    sortDirection,
+    uid,
+    workers,
+  } = state
   if (uid !== currentState.uid) {
     throw new Error(`Workers state uid must remain ${currentState.uid}`)
   }
   return {
     ...state,
+    errorHeight,
+    headerHeight,
+    rowHeight,
     sortDirection: typeof sortDirection === 'string' ? legacySortDirections[sortDirection] : sortDirection,
     [viewLifetime]: currentState[viewLifetime],
     visibleWorkers: GetVisibleWorkers.getVisibleWorkers(workers, collapsedWorkerIds),

@@ -4,10 +4,13 @@ import { setError } from '../src/parts/SetError/SetError.ts'
 const state = {
   domRendered: false,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 100,
   loaded: false,
   platform: 0,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: undefined,
   sortColumn: undefined,

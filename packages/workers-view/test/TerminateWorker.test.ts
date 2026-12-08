@@ -7,10 +7,13 @@ const worker = { id: 'worker-1', memory: null, name: 'Worker', runtimeName: 'Wor
 const state = {
   domRendered: false,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 100,
   loaded: true,
   platform: 1,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: 'worker-1',
   sortColumn: undefined,

@@ -9,10 +9,13 @@ const uid = 42
 const state = {
   domRendered: true,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 100,
   loaded: true,
   platform: 0,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: undefined,
   sortColumn: undefined,
