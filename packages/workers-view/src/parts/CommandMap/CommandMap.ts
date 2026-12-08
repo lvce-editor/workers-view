@@ -8,7 +8,7 @@ import * as GetKeyBindings from '../GetKeyBindings/GetKeyBindings.ts'
 import * as GetMenuEntries from '../GetMenuEntries/GetMenuEntries.ts'
 import * as GetMenuEntryIds from '../GetMenuEntryIds/GetMenuEntryIds.ts'
 import * as HandleBlur from '../HandleBlur/HandleBlur.ts'
-import * as HandleMessagePort from '../HandleMessagePort/HandleMessagePort.ts'
+import * as HandleDirectMessagePort from '../HandleDirectMessagePort/HandleDirectMessagePort.ts'
 import * as HandleTableClick from '../HandleTableClick/HandleTableClick.ts'
 import * as LoadContent from '../LoadContent/LoadContent.ts'
 import * as NavigateWorkers from '../NavigateWorkers/NavigateWorkers.ts'
@@ -29,9 +29,6 @@ import * as TerminateWorker from '../TerminateWorker/TerminateWorker.ts'
 import * as ToggleWorker from '../ToggleWorker/ToggleWorker.ts'
 import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
-const handleDirectMessagePort = (port: MessagePort, setAsRendererProcess?: boolean): Promise<void> =>
-  HandleMessagePort.handleMessagePort(port, commandMap, setAsRendererProcess)
-
 export const commandMap = {
   'Workers.autoRefresh': WorkersStates.wrapCommand(AutoRefreshWorkers.autoRefresh),
   'Workers.create': Create.create,
@@ -50,7 +47,7 @@ export const commandMap = {
   'Workers.getMenuEntries': GetMenuEntries.getMenuEntriesForUid,
   'Workers.getMenuEntryIds': GetMenuEntryIds.getMenuEntryIds,
   'Workers.handleBlur': WorkersStates.wrapCommand(HandleBlur.handleBlur),
-  'Workers.handleMessagePort': handleDirectMessagePort,
+  'Workers.handleMessagePort': HandleDirectMessagePort.handleDirectMessagePort,
   'Workers.handleTableClick': WorkersStates.wrapCommand(HandleTableClick.handleTableClick),
   'Workers.loadContent': WorkersStates.wrapCommand(LoadContent.loadContent),
   'Workers.refresh': WorkersStates.wrapCommand(RefreshWorkers.refresh),
