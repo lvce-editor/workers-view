@@ -10,10 +10,13 @@ const workers = [worker('one'), worker('two'), worker('three')]
 const state = {
   domRendered: false,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 100,
   loaded: true,
   platform: 1,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: undefined,
   sortColumn: undefined,

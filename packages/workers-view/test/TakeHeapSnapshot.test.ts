@@ -9,10 +9,13 @@ const worker = { id: 'worker-1', memory: null, name: 'Worker', runtimeName: 'Wor
 const state: WorkersState = {
   domRendered: false,
   error: undefined,
+  errorHeight: 30,
   hasFocus: false,
+  headerHeight: 23,
   height: 100,
   loaded: true,
   platform: PlatformType.Electron,
+  rowHeight: 22,
   scrollTop: 0,
   selectedWorkerId: undefined,
   sortColumn: undefined,

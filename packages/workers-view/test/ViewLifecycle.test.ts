@@ -26,11 +26,14 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
   expect(structuredClone(newState)).toEqual({
     domRendered: false,
     error: undefined,
+    errorHeight: 30,
     hasFocus: false,
+    headerHeight: 23,
     height: 100,
     loaded: false,
     memorySamples: [],
     platform: PlatformType.Web,
+    rowHeight: 22,
     scrollTop: 0,
     selectedWorkerId: undefined,
     sortColumn: 'name',
@@ -55,6 +58,15 @@ test('converts legacy component state sort directions to numeric values', async 
   const state = commandMap['Workers.getComponentState'](uid)
   await commandMap['Workers.setComponentState'](uid, { ...state, sortDirection: 'descending' })
   expect(commandMap['Workers.getComponentState'](uid).sortDirection).toBe(Descending)
+})
+
+test('keeps the current layout heights when legacy component state omits them', async () => {
+  create()
+  const { errorHeight, headerHeight, rowHeight, ...legacyState } = commandMap['Workers.getComponentState'](uid)
+  await commandMap['Workers.setComponentState'](uid, legacyState)
+  expect(commandMap['Workers.getComponentState'](uid)).toMatchObject({ errorHeight, headerHeight, rowHeight })
+  await commandMap['Workers.setComponentState'](uid, { ...legacyState, headerHeight: 40 })
+  expect(commandMap['Workers.getComponentState'](uid)).toMatchObject({ errorHeight, headerHeight: 40, rowHeight })
 })
 
 test('does not consider a view mounted after rendering dimensions only', () => {

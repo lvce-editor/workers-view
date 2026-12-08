@@ -38,11 +38,14 @@ export interface WorkersState {
   readonly collapsedWorkerIds?: readonly string[]
   readonly domRendered: boolean
   readonly error: Error | undefined
+  readonly errorHeight: number
   readonly hasFocus: boolean
+  readonly headerHeight: number
   readonly height: number
   readonly loaded: boolean
   readonly memorySamples?: readonly MemorySample[]
   readonly platform: number
+  readonly rowHeight: number
   readonly scrollTop: number
   readonly selectedWorkerId: string | undefined
   readonly sortColumn: SortColumn | undefined
