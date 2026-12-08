@@ -3,11 +3,7 @@ import { LazyTransferMessagePortRpcParent } from '@lvce-editor/rpc'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { WorkersState } from '../WorkersState/WorkersState.ts'
 
-export const takeHeapSnapshot = async (state: WorkersState, workerId: string): Promise<WorkersState> => {
-  const { platform, workers } = state
-  const worker = workers.find((item) => item.id === workerId)
-  if (!worker || worker.synthetic || platform !== PlatformType.Electron) return state
-  const windowId = await RendererWorker.getWindowId()
+const openWorkerHeapSnapshot = async (windowId: number, workerName: string): Promise<void> => {
   const rpc = await LazyTransferMessagePortRpcParent.create({
     commandMap: {},
     async send(port) {
@@ -20,10 +16,18 @@ export const takeHeapSnapshot = async (state: WorkersState, workerId: string): P
     },
   })
   try {
-    const uri = await rpc.invoke('ElectronDeveloper.takeWorkerHeapSnapshot', windowId, worker.name)
+    const uri = await rpc.invoke('ElectronDeveloper.takeWorkerHeapSnapshot', windowId, workerName)
     await RendererWorker.invoke('Main.openUri', uri)
   } finally {
     await rpc.dispose()
   }
+}
+
+export const takeHeapSnapshot = async (state: WorkersState, workerId: string): Promise<WorkersState> => {
+  const { platform, workers } = state
+  const worker = workers.find((item) => item.id === workerId)
+  if (!worker || worker.synthetic || platform !== PlatformType.Electron) return state
+  const windowId = await RendererWorker.getWindowId()
+  await openWorkerHeapSnapshot(windowId, worker.name)
   return state
 }
