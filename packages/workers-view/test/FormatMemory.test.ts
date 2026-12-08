@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
 import { formatMemory } from '../src/parts/FormatMemory/FormatMemory.ts'
+import * as WorkersViewStrings from '../src/parts/WorkersViewStrings/WorkersViewStrings.ts'
 
 test('formats byte counts with binary units and existing precision', () => {
   expect(formatMemory(0)).toBe('0 B')
@@ -13,7 +14,7 @@ test('formats byte counts with binary units and existing precision', () => {
 })
 
 test('marks invalid measurements unavailable', () => {
-  expect(formatMemory(NaN)).toBe('Unavailable')
-  expect(formatMemory(Infinity)).toBe('Unavailable')
-  expect(formatMemory(-1)).toBe('Unavailable')
+  expect(formatMemory(NaN)).toBe(WorkersViewStrings.unavailable())
+  expect(formatMemory(Infinity)).toBe(WorkersViewStrings.unavailable())
+  expect(formatMemory(-1)).toBe(WorkersViewStrings.unavailable())
 })

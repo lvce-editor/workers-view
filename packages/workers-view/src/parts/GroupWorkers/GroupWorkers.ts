@@ -1,4 +1,5 @@
 import type { DisplayedWorker } from '../WorkersState/WorkersState.ts'
+import * as WorkersViewStrings from '../WorkersViewStrings/WorkersViewStrings.ts'
 
 const metaWorkerIds = new Set(['fileSystemWorker', 'cacheWorker', 'textMeasurementWorker', 'sourceControl'])
 // Viewlet worker IDs from the renderer-worker catalogue, excluding extension-specific views.
@@ -49,11 +50,11 @@ export const groupWorkers = (workers: readonly DisplayedWorker[]): readonly Disp
   const otherWorkers = workers.filter((worker) => !groupedIds.has(worker.id))
   const groups: DisplayedWorker[] = []
   if (metaWorkers.length > 0) {
-    groups.push(makeGroup('zygote-meta', 'Meta Workers'))
+    groups.push(makeGroup('zygote-meta', WorkersViewStrings.metaWorkers()))
     groups.push(...metaWorkers.map((worker) => ({ ...worker, parentId: 'zygote-meta' })))
   }
   if (viewWorkers.length > 0) {
-    groups.push(makeGroup('zygote-views', 'View Workers'))
+    groups.push(makeGroup('zygote-views', WorkersViewStrings.viewWorkers()))
     groups.push(...viewWorkers.map((worker) => ({ ...worker, parentId: 'zygote-views' })))
   }
   return [...otherWorkers, ...groups]
