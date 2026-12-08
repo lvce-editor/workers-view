@@ -1,5 +1,6 @@
 import { expect, test } from '@jest/globals'
 import { formatMemoryRate } from '../src/parts/FormatMemoryRate/FormatMemoryRate.ts'
+import * as WorkersViewStrings from '../src/parts/WorkersViewStrings/WorkersViewStrings.ts'
 
 test('formats rates in readable decimal units', () => {
   expect(formatMemoryRate(0)).toBe('0 B/s')
@@ -9,5 +10,5 @@ test('formats rates in readable decimal units', () => {
 })
 
 test('marks invalid rates unavailable', () => {
-  expect(formatMemoryRate(NaN)).toBe('Unavailable')
+  expect(formatMemoryRate(NaN)).toBe(WorkersViewStrings.unavailable())
 })

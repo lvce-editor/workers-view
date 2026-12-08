@@ -12,3 +12,5 @@ export const memoryGrowing = (rate: string): string => `${I18nString.i18nString(
 export const memoryShrinking = (rate: string): string => `${I18nString.i18nString(UiStrings.MemoryShrinking)} ${rate}`
 export const expandWorker = (): string => I18nString.i18nString(UiStrings.ExpandWorker)
 export const collapseWorker = (): string => I18nString.i18nString(UiStrings.CollapseWorker)
+export const metaWorkers = (): string => I18nString.i18nString(UiStrings.MetaWorkers)
+export const viewWorkers = (): string => I18nString.i18nString(UiStrings.ViewWorkers)
