@@ -28,12 +28,12 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Settings
 
   const workersView = Locator('.WorkersView')
   await expect(workersView).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected the Workers component to be open')
 
   await Command.execute('Workers.refresh', component.uid)
-  const state = (await Command.execute('ComponentState.getState', component.uid)) as WorkersState
+  const state = await Command.execute<WorkersState>('ComponentState.getState', component.uid)
   const { workers } = state
   if (workers.some((item) => item.memory !== null)) throw new Error('Expected browser workers to have unavailable memory measurements')
   await Command.execute('ComponentState.setState', component.uid, {
@@ -43,12 +43,12 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Settings
   await Command.execute('Workers.refresh', component.uid)
   const memoryTrend = Locator('.WorkersViewMemoryTrend')
   await expect(memoryTrend).toHaveCount(0)
-  const unavailableState = (await Command.execute('ComponentState.getState', component.uid)) as WorkersState
+  const unavailableState = await Command.execute<WorkersState>('ComponentState.getState', component.uid)
   if (unavailableState.memorySamples.length > 0) throw new Error('Expected unavailable memory to clear trend history')
 
   await Settings.update({ [preference]: false })
   await Command.execute('Workers.refresh', component.uid)
   await expect(memoryTrend).toHaveCount(0)
-  const disabledState = (await Command.execute('ComponentState.getState', component.uid)) as WorkersState
+  const disabledState = await Command.execute<WorkersState>('ComponentState.getState', component.uid)
   if (disabledState.memorySamples.length > 0) throw new Error('Expected disabling trends to clear trend history')
 }

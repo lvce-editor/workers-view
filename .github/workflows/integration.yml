@@ -6,7 +6,6 @@ name: Integration
   push:
     branches:
       - main
-  workflow_dispatch: {}
 jobs:
   integration:
     strategy:
@@ -17,7 +16,7 @@ jobs:
           - macos-26
           - windows-2025
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       PLAYWRIGHT_BROWSERS_PATH: 0
     steps:
@@ -27,53 +26,15 @@ jobs:
           node-version-file: .nvmrc
       - run: npm ci
       - run: npm run build
-      - uses: actions/checkout@v7
-        with:
-          repository: lvce-editor/lvce-editor
-          ref: 030fa40e08f82bc0dcfcfb9d016ee429c42dc753
-          path: .tmp/lvce-integration
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .tmp/lvce-integration/.nvmrc
-      - name: Install application dependencies
-        working-directory: .tmp/lvce-integration
-        run: npm ci
-      - name: Install worker CPU measurement backend
-        working-directory: .tmp/lvce-integration
-        run: npm install --workspace=packages/main-process @lvce-editor/main-process@6.55.0 --ignore-scripts
       - name: Install Chromium
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
+        working-directory: packages/e2e
         run: npx playwright install --with-deps chromium
-      - name: Prepare owned integration tests
-        run: node packages/e2e/integration/prepare.mjs .tmp/lvce-integration
-      - name: Test Workers view memory polling in Electron
-        if: matrix.os == 'ubuntu-24.04'
-        run: xvfb-run -a node scripts/test-workers-memory.mjs
-        working-directory: .tmp/lvce-integration
-        shell: bash
-      - name: Test switching between Workers and Process Explorer
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-process-explorer-switch
-        shell: bash
-      - name: Test Workers item context menu
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-context-menu
-        shell: bash
-      - name: Test Workers keyboard navigation
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-keyboard-navigation
-        shell: bash
-      - name: Test Workers tree expansion
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-tree-grid
-        shell: bash
-      - name: Test Workers memory usage trend setting
-        if: matrix.os == 'ubuntu-24.04'
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-memory-trend
-        shell: bash
-      - name: Test Workers live component state
-        if: matrix.os == 'ubuntu-24.04'
-        working-directory: .tmp/lvce-integration/packages/extension-host-worker-tests
-        run: npm run e2e:headless -- --test-name-prefix=viewlet.workers-component-state
-        shell: bash
+      - name: Test Workers view integration scenarios
+        run: npm run e2e:integration
+      # Downloads the Lvce release matching @lvce-editor/server and links this repository's build.
+      - name: Test Workers view in Electron
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run e2e:electron
+      - name: Test Workers view in Electron
+        if: runner.os != 'Linux'
+        run: npm run e2e:electron

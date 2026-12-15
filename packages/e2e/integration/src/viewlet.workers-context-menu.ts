@@ -8,10 +8,10 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   await QuickPick.selectItem('Developer: Open Workers View')
   const workersView = Locator('.WorkersView')
   await expect(workersView).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly { readonly moduleId: string; readonly uid: number }[]
+  const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers view component to be available')
-  const state = (await Command.execute('ComponentState.getState', component.uid)) as { readonly workers: readonly unknown[] }
+  const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
   const { workers } = state
   const testWorker = {
     id: 'context-menu-test-worker',

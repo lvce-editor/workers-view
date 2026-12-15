@@ -10,8 +10,8 @@
       "ignoreDependencies": ["@lvce-editor/verror", "esbuild"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts", "integration/src/**/*.ts"],
-      "project": ["src/**/*.ts", "integration/src/**/*.ts"]
+      "entry": ["src/**/*.ts", "integration/src/**/*.ts", "electron/src/**/*.ts"],
+      "project": ["src/**/*.ts", "integration/src/**/*.ts", "electron/src/**/*.ts"]
     },
     "packages/workers-view": {
       "entry": ["test/**/*.test.ts"],

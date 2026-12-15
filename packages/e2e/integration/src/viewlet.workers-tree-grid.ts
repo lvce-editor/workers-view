@@ -15,10 +15,10 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   const workersView = Locator('.WorkersView')
   const table = workersView.locator('.WorkersViewTable')
   await expect(table).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers component to exist')
-  const state = (await Command.execute('Workers.getComponentState', component.uid)) as Record<string, unknown>
+  const state = await Command.execute<Record<string, unknown>>('Workers.getComponentState', component.uid)
   const workers = [
     { id: 'workers-tree-grid-renderer', name: 'Renderer Worker', runtimeName: 'Renderer Worker' },
     { id: 'workers-tree-grid-panel', name: 'Panel Worker', parentId: 'workers-tree-grid-renderer', runtimeName: 'Panel Worker' },

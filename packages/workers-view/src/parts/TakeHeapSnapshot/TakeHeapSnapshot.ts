@@ -13,7 +13,7 @@ export const takeHeapSnapshot = async (state: WorkersState, workerId: string): P
   await StatusBarProgress.show(progressId, WorkersViewStrings.takingHeapSnapshot(worker.name))
   try {
     const windowId = await RendererWorker.getWindowId()
-    const rpc = await LazyTransferMessagePortRpcParent.create({
+    const rpc = LazyTransferMessagePortRpcParent.create({
       commandMap: {},
       async send(port) {
         await RendererWorker.invokeAndTransfer(
