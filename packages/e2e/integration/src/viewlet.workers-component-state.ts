@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
   await openWorkers()
 
   const getWorkersComponent = async (): Promise<ComponentInfo> => {
-    const components = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+    const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
     const component = components.find((item) => item.moduleId === 'Workers')
     if (!component) {
       throw new Error('Expected the Workers component to be available for live state inspection')
@@ -29,7 +29,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
 
   const component = await getWorkersComponent()
   const uri = `live-component-state:///${component.uid}.json`
-  const state = (await Command.execute('ComponentState.getState', component.uid)) as { readonly workers: readonly unknown[] }
+  const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
   const stateContent = await Command.execute('FileSystem.readFile', uri)
   const fileState = JSON.parse(stateContent as string)
   if (fileState.uid !== component.uid || !fileState.loaded || !Array.isArray(fileState.workers)) {
@@ -52,7 +52,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
     ],
   }
   await Command.execute('ComponentState.setState', component.uid, changedState)
-  const updatedState = (await Command.execute('ComponentState.getState', component.uid)) as { readonly workers: readonly { readonly name: string }[] }
+  const updatedState = await Command.execute<{ readonly workers: readonly { readonly name: string }[] }>('ComponentState.getState', component.uid)
   if (updatedState.workers.every((worker) => worker.name !== 'Inspector Worker')) {
     throw new Error(`Expected Workers state update, got: ${JSON.stringify(updatedState.workers)}`)
   }
@@ -65,7 +65,7 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
   }
 
   await Main.closeAllEditors()
-  const closedComponents = (await Command.execute('ComponentState.getComponents')) as readonly ComponentInfo[]
+  const closedComponents = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   if (closedComponents.some((item) => item.uid === component.uid)) {
     throw new Error('Expected the closed Workers view to be removed from live component state')
   }

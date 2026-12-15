@@ -12,7 +12,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   await expect(view).toBeVisible()
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
-  const components = (await Command.execute('ComponentState.getComponents')) as readonly { readonly moduleId: string; readonly uid: number }[]
+  const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const workersComponent = components.find((component) => component.moduleId === 'Workers')
   if (!workersComponent) {
     throw new Error('Expected Workers component to exist')
@@ -43,7 +43,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
     name: `Worker ${index}`,
     runtimeName: `Worker ${index}`,
   }))
-  const geometry = (await Command.execute('ComponentState.getState', workersComponent.uid)) as { readonly x: number; readonly y: number }
+  const geometry = await Command.execute<{ readonly x: number; readonly y: number }>('ComponentState.getState', workersComponent.uid)
   const workersState = {
     error: undefined,
     hasFocus: false,
