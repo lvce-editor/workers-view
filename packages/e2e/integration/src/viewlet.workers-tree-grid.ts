@@ -7,7 +7,7 @@ interface ComponentInfo {
 
 export const name = 'viewlet.workers-tree-grid'
 
-export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick }) => {
+export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Locator, QuickPick }) => {
   await QuickPick.open()
   await QuickPick.setValue('>workers')
   await QuickPick.selectItem('Developer: Open Workers View')
@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   const workersView = Locator('.WorkersView')
   const table = workersView.locator('.WorkersViewTable')
   await expect(table).toBeVisible()
-  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
+  const components = await ComponentState.getComponents()
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers component to exist')
   const state = await Command.execute<Record<string, unknown>>('Workers.getComponentState', component.uid)

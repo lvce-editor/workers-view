@@ -2,16 +2,16 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.workers-context-menu'
 
-export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locator, QuickPick }) => {
+export const test: Test = async ({ ComponentState, ContextMenu, expect, KeyBoard, Locator, QuickPick }) => {
   await QuickPick.open()
   await QuickPick.setValue('>workers')
   await QuickPick.selectItem('Developer: Open Workers View')
   const workersView = Locator('.WorkersView')
   await expect(workersView).toBeVisible()
-  const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
+  const components = await ComponentState.getComponents()
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers view component to be available')
-  const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
+  const state = await ComponentState.getState(component.uid)
   const { workers } = state
   const testWorker = {
     id: 'context-menu-test-worker',
@@ -19,7 +19,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
     name: 'Context Menu Test Worker',
     runtimeName: 'Context Menu Test Worker [context-menu-test-worker]',
   }
-  await Command.execute('ComponentState.setState', component.uid, {
+  await ComponentState.setState(component.uid, {
     ...state,
     // Pause automatic refresh while the context-menu action is asserted.
     error: new Error('Pause worker refresh during context-menu test'),
