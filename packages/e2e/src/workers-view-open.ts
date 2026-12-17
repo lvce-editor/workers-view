@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'workers-view-open'
 
-export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Main, WorkersView }) => {
+export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView }) => {
   await WorkersView.open()
 
   const view = WorkersView.root()
@@ -12,7 +12,8 @@ export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Ma
   await expect(view).toBeVisible()
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
-  const components = await ComponentState.getComponents()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const workersComponent = components.find((component) => component.moduleId === 'Workers')
   if (!workersComponent) {
     throw new Error('Expected Workers component to exist')
@@ -43,7 +44,8 @@ export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Ma
     name: `Worker ${index}`,
     runtimeName: `Worker ${index}`,
   }))
-  const geometry = await ComponentState.getState(workersComponent.uid)
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const geometry = await Command.execute<{ readonly x: number; readonly y: number }>('ComponentState.getState', workersComponent.uid)
   const workersState = {
     error: undefined,
     hasFocus: false,

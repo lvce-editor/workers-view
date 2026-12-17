@@ -7,7 +7,7 @@ interface ComponentInfo {
 
 export const name = 'viewlet.workers-keyboard-navigation'
 
-export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Locator, QuickPick }) => {
+export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick }) => {
   await QuickPick.open()
   await QuickPick.setValue('>workers')
   await QuickPick.selectItem('Developer: Open Workers View')
@@ -16,7 +16,8 @@ export const test: Test = async ({ Command, ComponentState, expect, KeyBoard, Lo
   const focusedElement = Locator(':focus')
   const table = workersView.locator('.WorkersViewTable')
   await expect(table).toBeVisible()
-  const components = await ComponentState.getComponents()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
+  const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) {
     throw new Error('Expected Workers component to exist')
