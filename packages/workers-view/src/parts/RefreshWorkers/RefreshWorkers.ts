@@ -19,7 +19,8 @@ export const refresh = async (state: WorkersState): Promise<WorkersState> => {
     now: Date.now,
   })
   if (signal?.aborted) return state
-  const latestState = WorkersStates.get(uid)?.newState || state
+  // The view can be disposed while refreshing, in which case the registry has no entry for uid.
+  const latestState = WorkersStates.find(uid)?.newState || state
   const { selectedWorkerId, sortColumn, sortDirection } = latestState
   const selectedWorkerExists = refreshedState.workers.some((worker) => worker.id === selectedWorkerId)
   const workerIds = new Set(refreshedState.workers.map((worker) => worker.id))
@@ -30,6 +31,7 @@ export const refresh = async (state: WorkersState): Promise<WorkersState> => {
     nextSelectedWorkerId = refreshedState.workers[0]?.id
   }
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- runs via wrapCommand, which merges onto the latest state; focus/sort/collapse fields are re-read from latestState above
     ...state,
     ...refreshedState,
     collapsedWorkerIds,

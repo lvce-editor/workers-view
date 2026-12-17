@@ -45,8 +45,8 @@ export const sortWorkers = (
     siblings.push(worker)
     byParent.set(parentId, siblings)
   }
-  for (const siblings of byParent.values()) {
-    siblings.sort((a, b) => {
+  for (const [parentId, siblings] of byParent) {
+    const sorted = siblings.toSorted((a, b) => {
       if (!a.parentId && !b.parentId) {
         const aIsRenderer = a.name === 'Renderer Worker'
         const bIsRenderer = b.name === 'Renderer Worker'
@@ -54,6 +54,7 @@ export const sortWorkers = (
       }
       return compare(a, b, sortColumn, sortDirection)
     })
+    byParent.set(parentId, sorted)
   }
   const ordered: DisplayedWorker[] = []
   const visited = new Set<string>()

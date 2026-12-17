@@ -6,17 +6,17 @@ import * as WorkersStates from '../WorkersStates/WorkersStates.ts'
 
 const legacySortDirections = { ascending: Ascending, descending: Descending } as const
 
-type LayoutHeight = 'errorHeight' | 'headerHeight' | 'rowHeight'
-
-type ComponentState = Omit<WorkersState, LayoutHeight | 'sortDirection' | 'visibleWorkers' | typeof viewLifetime> &
-  Partial<Pick<WorkersState, LayoutHeight>> & {
-    readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
-  }
-
-const applyComponentState = (currentState: WorkersState, state: ComponentState): WorkersState => {
-  if (!state || typeof state !== 'object' || Array.isArray(state)) {
+const applyComponentState = (currentState: WorkersState, rawState: unknown): WorkersState => {
+  // The state comes from a command argument, so validate it at runtime.
+  if (!rawState || typeof rawState !== 'object' || Array.isArray(rawState)) {
     throw new TypeError('Workers state must be an object')
   }
+  type LayoutHeight = 'errorHeight' | 'headerHeight' | 'rowHeight'
+  type ComponentState = Omit<WorkersState, LayoutHeight | 'sortDirection' | 'visibleWorkers' | typeof viewLifetime> &
+    Partial<Pick<WorkersState, LayoutHeight>> & {
+      readonly sortDirection: WorkersState['sortDirection'] | keyof typeof legacySortDirections
+    }
+  const state = rawState as ComponentState
   const {
     collapsedWorkerIds = [],
     errorHeight = currentState.errorHeight,

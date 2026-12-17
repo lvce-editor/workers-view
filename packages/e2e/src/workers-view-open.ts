@@ -86,7 +86,8 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   await Command.execute('Workers.setComponentState', workersState)
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
-  const [firstChangedWorker, ...otherChangedWorkers] = workers
+  const firstChangedWorker = workers.at(0)
+  const otherChangedWorkers = workers.slice(1)
   const changedWorkers = firstChangedWorker ? [{ ...firstChangedWorker, name: 'Updated Worker' }, ...otherChangedWorkers] : []
   await Command.execute('Workers.setComponentState', { ...workersState, workers: changedWorkers })
   await expect(firstWorkerRow).toContainText('Updated Worker')

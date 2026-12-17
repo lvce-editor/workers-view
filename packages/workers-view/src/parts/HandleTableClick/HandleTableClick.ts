@@ -22,7 +22,7 @@ export const handleTableClick = (state: WorkersState, clientX: number, clientY: 
     return SortByMemory.sortByMemory(state)
   }
   const rowIndex = Math.floor((relativeY + scrollTop - tableTop - headerHeight) / rowHeight)
-  const worker = visibleWorkers[rowIndex]
+  const worker = visibleWorkers[rowIndex] as (typeof visibleWorkers)[number] | undefined
   if (!worker) {
     return state
   }

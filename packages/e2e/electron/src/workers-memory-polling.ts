@@ -46,6 +46,7 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
   const downloads = await mkdtemp(join(tmpdir(), 'workers-view-heap-snapshot-'))
   try {
     await electronApp.evaluate(({ app }, path) => app.setPath('downloads', path), downloads)
+    // eslint-disable-next-line e2e/require-await -- Page.setDefaultTimeout is synchronous and returns void
     page.setDefaultTimeout(15_000)
     const workbench = page.locator('#Workbench')
     await expect(workbench).toBeVisible({ timeout: 60_000 })
@@ -54,7 +55,7 @@ export const test = async ({ electronApp, expect, page }: ElectronTestContext): 
       const debuggerApi = window.webContents.debugger
       const original = debuggerApi.sendCommand.bind(debuggerApi)
       const counts = { attach: 0, detach: 0, evaluate: 0, heap: 0, traceEnd: 0, traceStart: 0 }
-      const countedMethods: Readonly<Record<string, keyof typeof counts>> = {
+      const countedMethods: Readonly<Record<string, keyof typeof counts | undefined>> = {
         'Runtime.evaluate': 'evaluate',
         'Runtime.getHeapUsage': 'heap',
         'Target.attachToTarget': 'attach',

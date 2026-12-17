@@ -41,6 +41,7 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Settings
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', component.uid, {
     ...state,
+    // eslint-disable-next-line e2e/no-nondeterministic-values -- the sample must fall inside the 60s window relative to the real clock so it is only dropped for its stale worker id
     memorySamples: [{ id: 'stale-worker', memory: 1000, timestamp: Date.now() - 10_000 }],
   })
   await Command.execute('Workers.refresh', component.uid)
