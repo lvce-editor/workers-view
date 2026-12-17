@@ -40,6 +40,10 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   await expect(row).toHaveAttribute('aria-selected', 'true')
   const takeSnapshot = Locator('.MenuItem', { hasText: 'Take Heap Snapshot' })
   await expect(takeSnapshot).toBeHidden()
+  // Wait for keyboard focus to move into the context menu before pressing Escape,
+  // otherwise the keypress can reach the page instead of the menu on slower runners.
+  const contextMenu = Locator('#Menu-0')
+  await expect(contextMenu).toBeFocused()
   await KeyBoard.press('Escape')
   await expect(terminate).toBeHidden()
   // The test worker has no matching runtime target. Terminating this stale ID must
