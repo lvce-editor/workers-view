@@ -8,5 +8,6 @@ export const terminateWorker = async (state: WorkersState, workerId: string): Pr
     return state
   }
   await RendererProcess.invoke('Workers.terminate', workerId)
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- runs via wrapCommand; refresh() re-reads the latest registry state after its own await
   return RefreshWorkers.refresh({ ...state, selectedWorkerId: undefined })
 }

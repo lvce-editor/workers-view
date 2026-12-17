@@ -50,7 +50,7 @@ test('declares the actual number of root children in every view state', () => {
     getWorkersVirtualDom([], true, PlatformType.Web),
     getWorkersVirtualDom([], true, PlatformType.Web, new Error('Workers unavailable')),
   ]
-  expect(states.map(([root]) => root?.childCount)).toEqual([1, 1, 1, 2])
+  expect(states.map((dom) => dom.at(0)?.childCount)).toEqual([1, 1, 1, 2])
 })
 
 test('wraps the table and empty state while keeping errors at the view level', () => {

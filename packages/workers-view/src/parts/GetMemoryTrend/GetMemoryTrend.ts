@@ -6,7 +6,7 @@ export const getMemoryTrend = (
   samples: readonly MemorySample[],
 ): { readonly direction: 'growing' | 'shrinking'; readonly bytesPerSecond: number } | undefined => {
   if (samples.length < 2) return undefined
-  const first = samples[0]
+  const first = samples.at(0)
   const last = samples.at(-1)
   if (!first || !last) return undefined
   const elapsed = last.timestamp - first.timestamp

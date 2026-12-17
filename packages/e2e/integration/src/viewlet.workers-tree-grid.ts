@@ -15,6 +15,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator, QuickPick
   const workersView = Locator('.WorkersView')
   const table = workersView.locator('.WorkersViewTable')
   await expect(table).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = await Command.execute<readonly ComponentInfo[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers component to exist')

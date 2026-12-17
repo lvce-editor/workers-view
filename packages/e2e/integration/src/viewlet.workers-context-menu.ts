@@ -8,9 +8,11 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   await QuickPick.selectItem('Developer: Open Workers View')
   const workersView = Locator('.WorkersView')
   await expect(workersView).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers view component to be available')
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
   const { workers } = state
   const testWorker = {
@@ -19,6 +21,7 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
     name: 'Context Menu Test Worker',
     runtimeName: 'Context Menu Test Worker [context-menu-test-worker]',
   }
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', component.uid, {
     ...state,
     // Pause automatic refresh while the context-menu action is asserted.

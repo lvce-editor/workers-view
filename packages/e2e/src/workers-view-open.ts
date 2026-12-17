@@ -12,6 +12,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   await expect(view).toBeVisible()
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const workersComponent = components.find((component) => component.moduleId === 'Workers')
   if (!workersComponent) {
@@ -43,6 +44,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
     name: `Worker ${index}`,
     runtimeName: `Worker ${index}`,
   }))
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const geometry = await Command.execute<{ readonly x: number; readonly y: number }>('ComponentState.getState', workersComponent.uid)
   const workersState = {
     error: undefined,
@@ -84,7 +86,8 @@ export const test: Test = async ({ Command, expect, KeyBoard, Main, WorkersView 
   await Command.execute('Workers.setComponentState', workersState)
   await expect(heading).toHaveCount(0)
   await expect(table).toBeVisible()
-  const [firstChangedWorker, ...otherChangedWorkers] = workers
+  const firstChangedWorker = workers.at(0)
+  const otherChangedWorkers = workers.slice(1)
   const changedWorkers = firstChangedWorker ? [{ ...firstChangedWorker, name: 'Updated Worker' }, ...otherChangedWorkers] : []
   await Command.execute('Workers.setComponentState', { ...workersState, workers: changedWorkers })
   await expect(firstWorkerRow).toContainText('Updated Worker')

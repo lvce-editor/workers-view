@@ -1,4 +1,4 @@
-import { afterEach, expect, jest, test } from '@jest/globals'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { PlatformType, ViewletCommand } from '@lvce-editor/constants'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { RendererProcess } from '@lvce-editor/rpc-registry'
@@ -11,8 +11,15 @@ import { Ascending, Descending } from '../src/parts/SortDirection/SortDirection.
 import * as WhenExpression from '../src/parts/WhenExpression/WhenExpression.ts'
 import * as WorkersStates from '../src/parts/WorkersStates/WorkersStates.ts'
 
+// V8 TypeError text when the registry has no state for the uid.
+const missingStateError = /newState/
+
 const uid = 7
 const create = (): void => commandMap['Workers.create'](uid, '', 10, 20, 200, 100, PlatformType.Web, '')
+
+beforeEach(() => {
+  WorkersStates.clear()
+})
 
 afterEach(() => {
   commandMap['Workers.dispose'](uid)
@@ -191,8 +198,8 @@ test('component state commands reject a disposed view', async () => {
   create()
   commandMap['Workers.dispose'](uid)
 
-  expect(() => commandMap['Workers.getComponentState'](uid)).toThrow()
-  await expect(commandMap['Workers.setComponentState'](uid, {})).rejects.toThrow()
+  expect(() => commandMap['Workers.getComponentState'](uid)).toThrow(missingStateError)
+  await expect(commandMap['Workers.setComponentState'](uid, {})).rejects.toThrow(missingStateError)
 })
 
 test('automatic refresh preserves an error until a manual refresh succeeds', async () => {

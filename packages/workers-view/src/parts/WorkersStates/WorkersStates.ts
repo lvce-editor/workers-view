@@ -4,10 +4,15 @@ import { viewLifetime } from '../WorkersState/WorkersState.ts'
 
 const registry = ViewletRegistry.create<WorkersState>()
 
-export const { get, getCommandIds, registerCommands, set, wrapCommand } = registry
+export const { clear, get, getCommandIds, registerCommands, set, wrapCommand } = registry
+
+// get() is typed non-null but returns undefined for disposed or unknown uids.
+export const find = (uid: number): ReturnType<typeof get> | undefined => {
+  return get(uid)
+}
 
 export const dispose = (uid: number): void => {
-  const lifetime = get(uid)?.newState[viewLifetime]
+  const lifetime = find(uid)?.newState[viewLifetime]
   registry.dispose(uid)
   lifetime?.abort()
 }

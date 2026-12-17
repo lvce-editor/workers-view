@@ -24,7 +24,7 @@ interface Connection {
 
 const createDictionary = <T>(): Record<string, T> => Object.create(null) as Record<string, T>
 
-const connections: Record<number, Connection> = createDictionary()
+const connections: Record<number, Connection | undefined> = createDictionary()
 
 export const dispose = (uid: number): void => {
   const connection = connections[uid]

@@ -17,12 +17,14 @@ export const test: Test = async ({ Command, expect, Locator, Main, QuickPick }) 
   const processExplorerTable = Locator('.ProcessExplorerTable')
   const viewletError = Locator('.ViewletErrorMessage')
   for (let i = 0; i < 2; i++) {
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Developer.openProcessExplorer')
     await expect(processExplorerTable).toBeVisible()
     await expect(viewletError).toHaveCount(0)
     await Main.closeActiveEditor()
     await expect(workersView).toBeVisible()
     await expect(workersTable).toBeVisible()
+    // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
     await Command.execute('Workers.refresh')
     await expect(workersTable).toBeVisible()
   }
@@ -30,6 +32,7 @@ export const test: Test = async ({ Command, expect, Locator, Main, QuickPick }) 
   await Main.closeActiveEditor()
   await openWorkers()
   await expect(workersTable).toBeVisible()
+  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('Developer.openProcessExplorer')
   await expect(processExplorerTable).toBeVisible()
   await expect(viewletError).toHaveCount(0)

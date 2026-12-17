@@ -7,6 +7,9 @@ import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import { handleMessagePort } from '../src/parts/HandleMessagePort/HandleMessagePort.ts'
 import * as RendererProcess from '../src/parts/RendererProcess/RendererProcess.ts'
 
+// V8 TypeError text when the registry has no state for the uid.
+const missingStateError = /newState/
+
 const ports: MessagePort[] = []
 const channel = (): MessageChannel => {
   const value = new MessageChannel()
@@ -47,7 +50,7 @@ test('rejects unknown and failed view commands without requesting a render', asy
   RendererWorker.registerMockRpc({ 'Viewlet.requestRender': requestRender })
   const peer = await connect()
   await expect(peer.invoke('Viewlet.executeViewletCommand', 7, 'unknown')).rejects.toThrow('Viewlet command not found: unknown')
-  await expect(peer.invoke('Viewlet.executeViewletCommand', 999, 'diff2')).rejects.toThrow()
+  await expect(peer.invoke('Viewlet.executeViewletCommand', 999, 'diff2')).rejects.toThrow(missingStateError)
   expect(requestRender).not.toHaveBeenCalled()
 })
 
