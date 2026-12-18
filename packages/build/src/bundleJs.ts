@@ -2,7 +2,7 @@ import pluginTypeScript from '@babel/preset-typescript'
 import { babel } from '@rollup/plugin-babel'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
 import { join } from 'path'
-import { rollup, type RollupOptions } from 'rollup'
+import { rollup, type RollupOptions, type RollupOutput } from 'rollup'
 import { root } from './root.ts'
 
 const options: RollupOptions = {
@@ -31,13 +31,34 @@ const options: RollupOptions = {
   ],
 }
 
-export const bundleJs = async (): Promise<void> => {
-  const input = await rollup(options)
-  if (Array.isArray(options.output)) {
-    for (const output of options.output) {
-      await input.write(output)
+const getRenderedModuleIds = (output: RollupOutput['output']): readonly string[] => {
+  const moduleIds: string[] = []
+  for (const item of output) {
+    if (item.type === 'chunk') {
+      for (const [moduleId, renderedModule] of Object.entries(item.modules)) {
+        if (renderedModule.renderedLength > 0) {
+          moduleIds.push(moduleId)
+        }
+      }
     }
-  } else if (options.output) {
-    await input.write(options.output)
   }
+  return moduleIds
+}
+
+/**
+ * Bundles the worker and returns the ids of all modules whose code ended up in the output.
+ */
+export const bundleJs = async (): Promise<readonly string[]> => {
+  const input = await rollup(options)
+  const moduleIds: string[] = []
+  try {
+    const outputOptionsList = Array.isArray(options.output) ? options.output : options.output ? [options.output] : []
+    for (const outputOptions of outputOptionsList) {
+      const { output } = await input.write(outputOptions)
+      moduleIds.push(...getRenderedModuleIds(output))
+    }
+  } finally {
+    await input.close()
+  }
+  return moduleIds
 }
