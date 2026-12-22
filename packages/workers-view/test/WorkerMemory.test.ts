@@ -54,7 +54,7 @@ afterEach(() => {
 test('caches names and sessions while batching each refresh over one dedicated port', async () => {
   const { attach, getHeapUsages, send } = fixture()
   for (let i = 0; i < 3; i++) {
-    expect(await WorkerMemory.getMemoryUsages(7)).toEqual({
+    expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({
       'Worker a': { cpu: null, usedSize: 1024 },
       'Worker b': { cpu: null, usedSize: 1024 },
     })
@@ -63,7 +63,7 @@ test('caches names and sessions while batching each refresh over one dedicated p
   expect(send).toHaveBeenCalledWith(expect.any(MessagePort), 'WorkerMemory.handleMessagePort', 42)
   expect(attach).toHaveBeenCalledTimes(1)
   expect(attach).toHaveBeenCalledWith(['a', 'b'])
-  expect(getHeapUsages.mock.calls).toEqual(Array.from({ length: 3 }, () => [['session-a', 'session-b']]))
+  expect(getHeapUsages.mock.calls).toStrictEqual(Array.from({ length: 3 }, () => [['session-a', 'session-b']]))
 })
 
 test('does not duplicate session order when attachment returns the same target twice', async () => {
@@ -72,7 +72,7 @@ test('does not duplicate session order when attachment returns the same target t
     { runtimeName: 'First Worker', sessionId: 'session-first', targetId: 'a' },
     { runtimeName: 'Latest Worker', sessionId: 'session-latest', targetId: 'a' },
   ])
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual({
+  expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({
     'Latest Worker': { cpu: null, usedSize: 1024 },
   })
   expect(getHeapUsages).toHaveBeenCalledWith(['session-latest'])
@@ -82,11 +82,11 @@ test('discovers added workers and releases removed workers without reevaluating 
   const { attach, detach, getTargets } = fixture()
   await WorkerMemory.getMemoryUsages(7)
   getTargets.mockResolvedValue(['b', 'c'])
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual({
+  expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({
     'Worker b': { cpu: null, usedSize: 1024 },
     'Worker c': { cpu: null, usedSize: 1024 },
   })
-  expect(attach.mock.calls).toEqual([[['a', 'b']], [['c']]])
+  expect(attach.mock.calls).toStrictEqual([[['a', 'b']], [['c']]])
   expect(detach).toHaveBeenCalledWith(['session-a'])
 })
 
@@ -111,10 +111,10 @@ test('coalesces overlapping requests and closes the port on disposal', async () 
 test('retries a failed session without disturbing successful measurements', async () => {
   const { attach, detach, getHeapUsages } = fixture()
   getHeapUsages.mockResolvedValueOnce([null, { usedSize: 0 }])
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual({ 'Worker b': { cpu: null, usedSize: 0 } })
+  expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({ 'Worker b': { cpu: null, usedSize: 0 } })
   expect(detach).toHaveBeenCalledWith(['session-a'])
   await WorkerMemory.getMemoryUsages(7)
-  expect(attach.mock.calls).toEqual([[['a', 'b']], [['a']]])
+  expect(attach.mock.calls).toStrictEqual([[['a', 'b']], [['a']]])
 })
 
 test('closes failed connections and reconnects on the next refresh', async () => {
@@ -131,7 +131,7 @@ test('loads Electron memory before polling and disposes the timer and connection
   RendererProcess.set(createMockRpc({ commandMap: { 'Workers.getWorkers': () => [worker] } }))
   commandMap['Workers.create'](7, '', 0, 0, 200, 100, PlatformType.Electron, '')
   await commandMap['Workers.loadContent'](7)
-  expect(WorkersStates.get(7).newState.workers).toEqual([{ ...worker, cpu: null, memory: 1024 }])
+  expect(WorkersStates.get(7).newState.workers).toStrictEqual([{ ...worker, cpu: null, memory: 1024 }])
   expect(send).toHaveBeenCalledTimes(1)
 })
 
@@ -187,7 +187,7 @@ test('cancels initialization before transferring the port if the view closes', a
 test('ignores targets that disappear during attachment', async () => {
   const { attach } = fixture()
   attach.mockResolvedValueOnce([null])
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual(Object.create(null))
+  expect(await WorkerMemory.getMemoryUsages(7)).toStrictEqual(Object.create(null))
 })
 
 test('safely handles prototype property names as targets and worker names', async () => {
@@ -202,8 +202,8 @@ test('safely handles prototype property names as targets and worker names', asyn
 
   expect(Object.getPrototypeOf(usages)).toBeNull()
   expect(Object.hasOwn(usages, '__proto__')).toBe(true)
-  expect(usages.__proto__).toEqual({ cpu: null, usedSize: 1024 })
-  expect(usages.constructor).toEqual({ cpu: null, usedSize: 1024 })
+  expect(usages.__proto__).toStrictEqual({ cpu: null, usedSize: 1024 })
+  expect(usages.constructor).toStrictEqual({ cpu: null, usedSize: 1024 })
 })
 
 test('keeps heap results aligned with sessions when target names are integer-like', async () => {
@@ -218,8 +218,8 @@ test('keeps heap results aligned with sessions when target names are integer-lik
   const usages = await WorkerMemory.getMemoryUsages(7)
 
   expect(getHeapUsages).toHaveBeenCalledWith(['session-10', 'session-2'])
-  expect(usages['10']).toEqual({ cpu: null, usedSize: 10 })
-  expect(usages['2']).toEqual({ cpu: null, usedSize: 2 })
+  expect(usages['10']).toStrictEqual({ cpu: null, usedSize: 10 })
+  expect(usages['2']).toStrictEqual({ cpu: null, usedSize: 2 })
 })
 
 test('reconnects after the main process closes the port', async () => {
@@ -242,12 +242,12 @@ test('reconnects after the main process closes the port', async () => {
 test('attributes CPU samples by session order and preserves heaps when an older host rejects CPU requests', async () => {
   const { getCpuUsages } = fixture()
   getCpuUsages.mockResolvedValueOnce([72.5, 0])
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual({
+  expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({
     'Worker a': { cpu: 72.5, usedSize: 1024 },
     'Worker b': { cpu: 0, usedSize: 1024 },
   })
   getCpuUsages.mockRejectedValueOnce(new Error('Unknown worker memory command'))
-  expect(await WorkerMemory.getMemoryUsages(7)).toEqual({
+  expect({ ...(await WorkerMemory.getMemoryUsages(7)) }).toStrictEqual({
     'Worker a': { cpu: null, usedSize: 1024 },
     'Worker b': { cpu: null, usedSize: 1024 },
   })

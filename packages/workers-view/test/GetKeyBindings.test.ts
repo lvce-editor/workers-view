@@ -5,7 +5,7 @@ import { getKeyBindings } from '../src/parts/GetKeyBindings/GetKeyBindings.ts'
 import * as WhenExpression from '../src/parts/WhenExpression/WhenExpression.ts'
 
 test('registers navigation keys for the Workers focus context', () => {
-  expect(getKeyBindings()).toEqual([
+  expect(getKeyBindings()).toStrictEqual([
     { command: 'Workers.focusNext', key: KeyCode.DownArrow, when: WhenExpression.FocusWorkers },
     { command: 'Workers.focusPrevious', key: KeyCode.UpArrow, when: WhenExpression.FocusWorkers },
     { command: 'Workers.focusParentOrCollapse', key: KeyCode.LeftArrow, when: WhenExpression.FocusWorkers },

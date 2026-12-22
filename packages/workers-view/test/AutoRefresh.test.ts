@@ -39,14 +39,14 @@ test('skips overlapping updates while allowing other views to refresh', async ()
   await jest.advanceTimersByTimeAsync(1000)
   AutoRefresh.start(2)
   await jest.advanceTimersByTimeAsync(2000)
-  expect(update.mock.calls).toEqual([
+  expect(update.mock.calls).toStrictEqual([
     [1, 'autoRefresh'],
     [2, 'autoRefresh'],
     [2, 'autoRefresh'],
   ])
   updateResult.resolve()
   await jest.advanceTimersByTimeAsync(1000)
-  expect(update.mock.calls.slice(-2)).toEqual([
+  expect(update.mock.calls.slice(-2)).toStrictEqual([
     [1, 'autoRefresh'],
     [2, 'autoRefresh'],
   ])

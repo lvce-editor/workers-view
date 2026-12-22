@@ -30,7 +30,6 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
 
   const component = await getWorkersComponent()
   const uri = `live-component-state:///${component.uid}.json`
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const stateContent = await Command.execute('FileSystem.readFile', uri)
@@ -56,7 +55,6 @@ export const test: Test = async ({ Command, Editor, expect, Locator, Main, Quick
   }
   // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   await Command.execute('ComponentState.setState', component.uid, changedState)
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const updatedState = await Command.execute<{ readonly workers: readonly { readonly name: string }[] }>('ComponentState.getState', component.uid)
   if (updatedState.workers.every((worker) => worker.name !== 'Inspector Worker')) {
     throw new Error(`Expected Workers state update, got: ${JSON.stringify(updatedState.workers)}`)

@@ -26,13 +26,13 @@ const state = {
 }
 
 test('sets the Workers context when the table receives focus', () => {
-  expect(renderFocusContext(state, { ...state, hasFocus: true })).toEqual([ViewletCommand.SetFocusContext, 1, WhenExpression.FocusWorkers])
+  expect(renderFocusContext(state, { ...state, hasFocus: true })).toStrictEqual([ViewletCommand.SetFocusContext, 1, WhenExpression.FocusWorkers])
 })
 
 test('removes the Workers context when the table loses focus', () => {
-  expect(renderFocusContext({ ...state, hasFocus: true }, state)).toEqual(['Viewlet.unsetAdditionalFocus', 1, WhenExpression.FocusWorkers])
+  expect(renderFocusContext({ ...state, hasFocus: true }, state)).toStrictEqual(['Viewlet.unsetAdditionalFocus', 1, WhenExpression.FocusWorkers])
 })
 
 test('does not change the context when focus state is unchanged', () => {
-  expect(renderFocusContext(state, state)).toEqual([])
+  expect(renderFocusContext(state, state)).toStrictEqual([])
 })

@@ -33,7 +33,7 @@ test('registers a renderer port and dispatches commands before requesting a rend
   const requestRender = jest.fn()
   RendererWorker.registerMockRpc({ 'Viewlet.requestRender': requestRender })
   const peer = await connect({ 'Workers.getWorkers': () => [] })
-  expect(await RendererProcess.invoke('Workers.getWorkers')).toEqual([])
+  expect(await RendererProcess.invoke('Workers.getWorkers')).toStrictEqual([])
   await peer.invoke('Viewlet.executeViewletCommand', 7, 'create', '', 0, 0, 200, 100, PlatformType.Web, '')
   expect(requestRender).toHaveBeenCalledTimes(1)
   expect(requestRender).toHaveBeenCalledWith(7)
@@ -42,7 +42,7 @@ test('registers a renderer port and dispatches commands before requesting a rend
 test('does not replace the renderer connection when explicitly disabled', async () => {
   RendererProcessRegistry.set(createMockRpc({ commandMap: { 'Workers.getWorkers': () => ['original'] } }))
   await connect({}, false)
-  expect(await RendererProcess.invoke('Workers.getWorkers')).toEqual(['original'])
+  expect(await RendererProcess.invoke('Workers.getWorkers')).toStrictEqual(['original'])
 })
 
 test('rejects unknown and failed view commands without requesting a render', async () => {

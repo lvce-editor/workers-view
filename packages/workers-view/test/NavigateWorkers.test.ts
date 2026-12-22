@@ -58,7 +58,7 @@ test('uses horizontal arrow keys to expand, collapse and move through the worker
   const collapsed = NavigateWorkers.focusParentOrCollapse(treeState)
   const collapsedRoot = NavigateWorkers.focusParentOrCollapse({ ...treeState, selectedWorkerId: 'renderer' })
   expect(NavigateWorkers.focusChildOrExpand(treeState).selectedWorkerId).toBe('eslint')
-  expect(NavigateWorkers.navigateWorkers(collapsed, 'ArrowRight').collapsedWorkerIds).toEqual([])
+  expect(NavigateWorkers.navigateWorkers(collapsed, 'ArrowRight').collapsedWorkerIds).toStrictEqual([])
   expect(NavigateWorkers.navigateWorkers({ ...treeState, selectedWorkerId: 'eslint' }, 'ArrowLeft').selectedWorkerId).toBe('extension-management')
   expect(NavigateWorkers.focusParentOrCollapse(treeState)).toMatchObject({
     collapsedWorkerIds: ['extension-management'],
