@@ -8,7 +8,7 @@ test('reports growth in bytes per second', () => {
       { id: 'worker-1', memory: 1000, timestamp: 0 },
       { id: 'worker-1', memory: 1400, timestamp: 20_000 },
     ]),
-  ).toEqual({ bytesPerSecond: 20, direction: 'growing' })
+  ).toStrictEqual({ bytesPerSecond: 20, direction: 'growing' })
 })
 
 test('reports shrinkage in bytes per second', () => {
@@ -17,7 +17,7 @@ test('reports shrinkage in bytes per second', () => {
       { id: 'worker-1', memory: 1400, timestamp: 0 },
       { id: 'worker-1', memory: 900, timestamp: 10_000 },
     ]),
-  ).toEqual({ bytesPerSecond: 50, direction: 'shrinking' })
+  ).toStrictEqual({ bytesPerSecond: 50, direction: 'shrinking' })
 })
 
 test('omits trends for a single sample, unchanged usage, or invalid elapsed time', () => {

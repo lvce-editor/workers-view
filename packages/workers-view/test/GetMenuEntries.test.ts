@@ -32,24 +32,24 @@ const state: WorkersState = {
 afterEach(() => WorkersStates.dispose(uid))
 
 test('registers the Workers context menu', () => {
-  expect(getMenuEntryIds()).toEqual([35])
+  expect(getMenuEntryIds()).toStrictEqual([35])
 })
 
 test('offers termination and heap snapshots for an Electron worker', () => {
-  expect(getMenuEntries(state, worker.id)).toEqual([
+  expect(getMenuEntries(state, worker.id)).toStrictEqual([
     expect.objectContaining({ args: [worker.id], command: 'Workers.terminateWorker', label: 'Terminate Worker' }),
     expect.objectContaining({ args: [worker.id], command: 'Workers.takeHeapSnapshot', label: 'Take Heap Snapshot' }),
   ])
 })
 
 test('offers termination only in the browser', () => {
-  expect(getMenuEntries({ ...state, platform: PlatformType.Web }, worker.id)).toEqual([
+  expect(getMenuEntries({ ...state, platform: PlatformType.Web }, worker.id)).toStrictEqual([
     expect.objectContaining({ args: [worker.id], command: 'Workers.terminateWorker' }),
   ])
 })
 
 test('does not create a menu for a stale worker', () => {
-  expect(getMenuEntries(state, 'missing')).toEqual([])
+  expect(getMenuEntries(state, 'missing')).toStrictEqual([])
 })
 
 test('gets menu entries from the current view state', () => {

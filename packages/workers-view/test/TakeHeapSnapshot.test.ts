@@ -58,8 +58,8 @@ test('takes a snapshot of the selected worker and opens the returned URI', async
   expect(commands[0]).toBe('StatusBar.showProgress')
   expect(commands.at(-1)).toBe('StatusBar.hideProgress')
   expect(commands.indexOf('Main.openUri')).toBeLessThan(commands.indexOf('StatusBar.hideProgress'))
-  expect(rendererWorker.invocations[0]).toEqual(['StatusBar.showProgress', progressId, 'Taking Heap Snapshot of Worker'])
-  expect(rendererWorker.invocations.at(-1)).toEqual(['StatusBar.hideProgress', progressId])
+  expect(rendererWorker.invocations[0]).toStrictEqual(['StatusBar.showProgress', progressId, 'Taking Heap Snapshot of Worker'])
+  expect(rendererWorker.invocations.at(-1)).toStrictEqual(['StatusBar.hideProgress', progressId])
 })
 
 test('shows the status bar spinner while the snapshot is in progress', async () => {
@@ -127,7 +127,7 @@ test.each<[string, Readonly<WorkersState>, string]>([
 ])('does not start a snapshot for a %s', async (_name, currentState, workerId) => {
   const rendererWorker = RendererWorker.registerMockRpc({})
   await expect(takeHeapSnapshot(currentState, workerId)).resolves.toBe(currentState)
-  expect(rendererWorker.invocations).toEqual([])
+  expect(rendererWorker.invocations).toStrictEqual([])
 })
 
 test('propagates backend failure and closes the snapshot connection', async () => {

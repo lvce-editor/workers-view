@@ -43,7 +43,7 @@ afterEach(() => {
 
 test('returns names without requesting measurements on web', async () => {
   const result = await refresh(state, services)
-  expect(result.workers).toEqual([{ ...worker, cpu: null, memory: null }])
+  expect(result.workers).toStrictEqual([{ ...worker, cpu: null, memory: null }])
   expect(getMemoryUsages).not.toHaveBeenCalled()
 })
 
@@ -56,7 +56,7 @@ test('groups known meta and view workers under display-only zero-memory rows', a
 
   const result = await refresh(state, services)
 
-  expect(result.workers).toEqual([
+  expect(result.workers).toStrictEqual([
     { ...worker, cpu: null, memory: null },
     { id: 'zygote-meta', memory: 0, name: 'Meta Workers', runtimeName: '', synthetic: true },
     { ...sourceControl, cpu: null, memory: null, parentId: 'zygote-meta' },
@@ -71,7 +71,7 @@ test('keeps current workers without CPU data when listing fails', async () => {
   getWorkers.mockRejectedValue(new Error('worker list unavailable'))
   const result = await refresh({ ...state, workers: [{ ...worker, cpu: 5, memory: 12 }] }, services)
   expect(result.error?.message).toBe('worker list unavailable')
-  expect(result.workers).toEqual([{ ...worker, cpu: null, memory: 12 }])
+  expect(result.workers).toStrictEqual([{ ...worker, cpu: null, memory: 12 }])
 })
 
 test('attributes heap measurements to each registered worker in Electron', async () => {
@@ -81,7 +81,7 @@ test('attributes heap measurements to each registered worker in Electron', async
   const result = await refresh({ ...state, platform: PlatformType.Electron }, services)
 
   expect(getMemoryUsages).toHaveBeenCalledTimes(1)
-  expect(result.workers.map(({ memory }) => memory)).toEqual([4096, null])
+  expect(result.workers.map(({ memory }) => memory)).toStrictEqual([4096, null])
 })
 
 test('calculates worker memory trends across irregular refresh intervals', async () => {
@@ -94,8 +94,8 @@ test('calculates worker memory trends across irregular refresh intervals', async
     { ...services, now },
   )
 
-  expect(result.workers[0].memoryTrend).toEqual({ bytesPerSecond: 4, direction: 'growing' })
-  expect(result.memorySamples).toEqual([
+  expect(result.workers[0].memoryTrend).toStrictEqual({ bytesPerSecond: 4, direction: 'growing' })
+  expect(result.memorySamples).toStrictEqual([
     { id: worker.id, memory: 1000, timestamp: 10_000 },
     { id: worker.id, memory: 1200, timestamp: 60_000 },
   ])
@@ -108,24 +108,24 @@ test('keeps the memory trend history bounded after reaching its sample limit', a
   const memorySamples = Array.from({ length: 61 }, (_, index) => ({ id: worker.id, memory: 1000 + index, timestamp: 59_000 }))
   const result = await refresh({ ...state, memorySamples, platform: PlatformType.Electron }, services)
   expect(result.memorySamples).toHaveLength(61)
-  expect(result.memorySamples?.[0]).toEqual(memorySamples[1])
+  expect(result.memorySamples?.[0]).toStrictEqual(memorySamples[1])
 })
 
 test('drops trend samples when the setting is disabled, measurements are unavailable, or workers disappear', async () => {
   const withSample = { ...state, memorySamples: [{ id: worker.id, memory: 1000, timestamp: 59_000 }], platform: PlatformType.Electron }
   getShowMemoryUsageTrend.mockResolvedValue(false)
   const disabled = await refresh(withSample, services)
-  expect(disabled.memorySamples).toEqual([])
+  expect(disabled.memorySamples).toStrictEqual([])
 
   getShowMemoryUsageTrend.mockResolvedValue(true)
   getMemoryUsages.mockRejectedValue(new Error('measurement unavailable'))
   const unavailable = await refresh(withSample, services)
-  expect(unavailable.memorySamples).toEqual([])
+  expect(unavailable.memorySamples).toStrictEqual([])
 
   getMemoryUsages.mockResolvedValue({ [worker.runtimeName]: { usedSize: 1100 } })
   getWorkers.mockResolvedValue([])
   const removedWorker = await refresh(withSample, services)
-  expect(removedWorker.memorySamples).toEqual([])
+  expect(removedWorker.memorySamples).toStrictEqual([])
 })
 
 test('discards samples outside the one-minute window and avoids zero-time rates', async () => {
@@ -138,33 +138,33 @@ test('discards samples outside the one-minute window and avoids zero-time rates'
     services,
   )
   expect(expired.workers[0].memoryTrend).toBeUndefined()
-  expect(expired.memorySamples).toEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
+  expect(expired.memorySamples).toStrictEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
 
   const sameTime = await refresh(
     { ...state, memorySamples: [{ id: worker.id, memory: 1000, timestamp: 60_000 }], platform: PlatformType.Electron },
     services,
   )
   expect(sameTime.workers[0].memoryTrend).toBeUndefined()
-  expect(sameTime.memorySamples).toEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
+  expect(sameTime.memorySamples).toStrictEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
 })
 
 test('keeps memory trends disabled outside Electron and resets history when a worker is removed and recreated', async () => {
   const sample = { id: worker.id, memory: 1000, timestamp: 59_000 }
   const previousState = { ...state, memorySamples: [sample], platform: PlatformType.Web }
   const webResult = await refresh(previousState, services)
-  expect(webResult.memorySamples).toEqual([])
+  expect(webResult.memorySamples).toStrictEqual([])
   expect(getShowMemoryUsageTrend).not.toHaveBeenCalled()
 
   getShowMemoryUsageTrend.mockResolvedValue(true)
   getMemoryUsages.mockResolvedValue({ [worker.runtimeName]: { usedSize: 1100 } })
   getWorkers.mockResolvedValue([])
   const removed = await refresh({ ...state, memorySamples: [sample], platform: PlatformType.Electron }, services)
-  expect(removed.memorySamples).toEqual([])
+  expect(removed.memorySamples).toStrictEqual([])
 
   getWorkers.mockResolvedValue([worker])
   const recreated = await refresh({ ...state, ...removed, platform: PlatformType.Electron }, services)
   expect(recreated.workers[0].memoryTrend).toBeUndefined()
-  expect(recreated.memorySamples).toEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
+  expect(recreated.memorySamples).toStrictEqual([{ id: worker.id, memory: 1100, timestamp: 60_000 }])
 })
 
 test('keeps unavailable measurements distinct from zero when measurement fails', async () => {

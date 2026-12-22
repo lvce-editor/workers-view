@@ -35,14 +35,14 @@ const state: WorkersState = {
 }
 
 test('sorts memory by raw bytes, keeps unavailable values last and uses name for ties', () => {
-  expect(SortWorkers.sortWorkers(workers, 'memory', Descending).map((worker) => worker.id)).toEqual(['large', 'medium', 'small', 'missing'])
-  expect(SortWorkers.sortWorkers(workers, 'memory', Ascending).map((worker) => worker.id)).toEqual(['small', 'medium', 'large', 'missing'])
+  expect(SortWorkers.sortWorkers(workers, 'memory', Descending).map((worker) => worker.id)).toStrictEqual(['large', 'medium', 'small', 'missing'])
+  expect(SortWorkers.sortWorkers(workers, 'memory', Ascending).map((worker) => worker.id)).toStrictEqual(['small', 'medium', 'large', 'missing'])
 })
 
 test('sorts names both ways without mutating the original list', () => {
-  expect(SortWorkers.sortWorkers(workers, 'name', Ascending).map((worker) => worker.name)).toEqual(['Alpha', 'Beta', 'Gamma', 'Zulu'])
-  expect(SortWorkers.sortWorkers(workers, 'name', Descending).map((worker) => worker.name)).toEqual(['Zulu', 'Gamma', 'Beta', 'Alpha'])
-  expect(workers.map((worker) => worker.id)).toEqual(['large', 'small', 'missing', 'medium'])
+  expect(SortWorkers.sortWorkers(workers, 'name', Ascending).map((worker) => worker.name)).toStrictEqual(['Alpha', 'Beta', 'Gamma', 'Zulu'])
+  expect(SortWorkers.sortWorkers(workers, 'name', Descending).map((worker) => worker.name)).toStrictEqual(['Zulu', 'Gamma', 'Beta', 'Alpha'])
+  expect(workers.map((worker) => worker.id)).toStrictEqual(['large', 'small', 'missing', 'medium'])
 })
 
 test('keeps original order when no sort is selected and resolves equal values consistently', () => {
@@ -55,7 +55,7 @@ test('keeps original order when no sort is selected and resolves equal values co
     { id: 'same', memory: 2048, name: 'Duplicate', runtimeName: 'Duplicate' },
     { id: 'same', memory: 2048, name: 'Duplicate', runtimeName: 'Duplicate' },
   ]
-  expect(SortWorkers.sortWorkers(equalValues, 'memory', Ascending).map((worker) => worker.id)).toEqual([
+  expect(SortWorkers.sortWorkers(equalValues, 'memory', Ascending).map((worker) => worker.id)).toStrictEqual([
     'a',
     'b',
     'same',
@@ -63,7 +63,7 @@ test('keeps original order when no sort is selected and resolves equal values co
     'missing-a',
     'missing-b',
   ])
-  expect(SortWorkers.sortWorkers(equalValues, 'name', Ascending).map((worker) => worker.id)).toEqual([
+  expect(SortWorkers.sortWorkers(equalValues, 'name', Ascending).map((worker) => worker.id)).toStrictEqual([
     'same',
     'same',
     'a',
@@ -79,8 +79,8 @@ test('keeps Renderer Worker first when the tree contains multiple roots', () => 
     { id: 'child', memory: 2, name: 'Child Worker', parentId: 'other-root', runtimeName: 'Child Worker' },
     { id: 'renderer', memory: 3, name: 'Renderer Worker', runtimeName: 'Renderer Worker' },
   ]
-  expect(SortWorkers.sortWorkers(treeWorkers, 'name', Ascending).map((worker) => worker.id)).toEqual(['renderer', 'other-root', 'child'])
-  expect(SortWorkers.sortWorkers([treeWorkers[0], treeWorkers[2]], undefined, undefined).map((worker) => worker.id)).toEqual([
+  expect(SortWorkers.sortWorkers(treeWorkers, 'name', Ascending).map((worker) => worker.id)).toStrictEqual(['renderer', 'other-root', 'child'])
+  expect(SortWorkers.sortWorkers([treeWorkers[0], treeWorkers[2]], undefined, undefined).map((worker) => worker.id)).toStrictEqual([
     'renderer',
     'other-root',
   ])
@@ -99,7 +99,7 @@ test('keeps Renderer Worker first while sorting a flat worker list', () => {
     { id: 'renderer', memory: 2, name: 'Renderer Worker', runtimeName: 'Renderer Worker' },
     { id: 'alpha', memory: 3, name: 'Alpha Worker', runtimeName: 'Alpha Worker' },
   ]
-  expect(SortWorkers.sortWorkers(flatWorkers, 'name', Ascending).map((worker) => worker.id)).toEqual(['renderer', 'alpha', 'zulu'])
+  expect(SortWorkers.sortWorkers(flatWorkers, 'name', Ascending).map((worker) => worker.id)).toStrictEqual(['renderer', 'alpha', 'zulu'])
 })
 
 test('preserves hierarchical order when sorting is not selected', () => {
@@ -108,7 +108,7 @@ test('preserves hierarchical order when sorting is not selected', () => {
     { id: 'renderer', memory: 0, name: 'Renderer Worker', runtimeName: 'Renderer Worker' },
     ...workers.map((worker) => ({ ...worker, parentId: 'renderer' })),
   ]
-  expect(SortWorkers.sortWorkers(nested, undefined, undefined).map((worker) => worker.id)).toEqual([
+  expect(SortWorkers.sortWorkers(nested, undefined, undefined).map((worker) => worker.id)).toStrictEqual([
     'renderer',
     'large',
     'small',
@@ -122,7 +122,7 @@ test('keeps cyclic worker metadata in the sorted result', () => {
     { id: 'cycle-a', memory: 1, name: 'Cycle A', parentId: 'cycle-b', runtimeName: 'Cycle A' },
     { id: 'cycle-b', memory: 2, name: 'Cycle B', parentId: 'cycle-a', runtimeName: 'Cycle B' },
   ]
-  expect(SortWorkers.sortWorkers(cyclic, 'name', Ascending).map((worker) => worker.id)).toEqual(['cycle-a', 'cycle-b'])
+  expect(SortWorkers.sortWorkers(cyclic, 'name', Ascending).map((worker) => worker.id)).toStrictEqual(['cycle-a', 'cycle-b'])
 })
 
 test('selects the default direction for each column then toggles it', () => {
@@ -136,6 +136,6 @@ test('selects the default direction for each column then toggles it', () => {
 
 test('sorts CPU numerically and keeps unavailable values last in either direction', () => {
   const values = workers.map((worker, index) => ({ ...worker, cpu: [70, 0, null, 9][index] }))
-  expect(SortWorkers.sortWorkers(values, 'cpu', Descending).map((worker) => worker.id)).toEqual(['large', 'medium', 'small', 'missing'])
-  expect(SortWorkers.sortWorkers(values, 'cpu', Ascending).map((worker) => worker.id)).toEqual(['small', 'medium', 'large', 'missing'])
+  expect(SortWorkers.sortWorkers(values, 'cpu', Descending).map((worker) => worker.id)).toStrictEqual(['large', 'medium', 'small', 'missing'])
+  expect(SortWorkers.sortWorkers(values, 'cpu', Ascending).map((worker) => worker.id)).toStrictEqual(['small', 'medium', 'large', 'missing'])
 })

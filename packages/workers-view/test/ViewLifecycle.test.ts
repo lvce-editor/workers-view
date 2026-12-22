@@ -30,7 +30,7 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
   create()
   const { newState, oldState } = WorkersStates.get(uid)
   expect(oldState).toBe(newState)
-  expect(structuredClone(newState)).toEqual({
+  expect(structuredClone(newState)).toStrictEqual({
     domRendered: false,
     error: undefined,
     errorHeight: 30,
@@ -53,8 +53,8 @@ test('creates an unloaded view and renders its initial DOM and dimensions', () =
     y: 20,
   })
   const diff = commandMap['Workers.diff2'](uid)
-  expect(diff).toEqual([DiffType.RenderDom, DiffType.RenderCss])
-  expect(commandMap['Workers.render2'](uid, diff)).toEqual([
+  expect(diff).toStrictEqual([DiffType.RenderDom, DiffType.RenderCss])
+  expect(commandMap['Workers.render2'](uid, diff)).toStrictEqual([
     [ViewletCommand.SetDom2, uid, GetWorkersVirtualDom.getWorkersVirtualDom([], false, PlatformType.Web, undefined, 'name', Ascending)],
     [ViewletCommand.SetCss, uid, 'width:200px;height:100px;overflow:hidden;'],
   ])
@@ -76,11 +76,12 @@ test('keeps the current layout heights when legacy component state omits them', 
   expect(commandMap['Workers.getComponentState'](uid)).toMatchObject({ errorHeight, headerHeight: 40, rowHeight })
 })
 
-test('does not consider a view mounted after rendering dimensions only', () => {
+test('renders the pending dom when only dimensions are requested', () => {
   create()
-  commandMap['Workers.render2'](uid, [DiffType.RenderCss])
-  expect(WorkersStates.get(uid).newState.domRendered).toBe(false)
-  expect(commandMap['Workers.diff2'](uid)).toContain(DiffType.RenderDom)
+  const commands = commandMap['Workers.render2'](uid, [DiffType.RenderCss])
+  expect(commands.map((command) => command[0])).toContain(ViewletCommand.SetDom2)
+  expect(WorkersStates.get(uid).newState.domRendered).toBe(true)
+  expect(commandMap['Workers.diff2'](uid)).not.toContain(DiffType.RenderDom)
 })
 
 test('loads workers, commits the rendered state, and disposes the refresh timer and state', async () => {
@@ -91,14 +92,15 @@ test('loads workers, commits the rendered state, and disposes the refresh timer 
   await commandMap['Workers.loadContent'](uid)
   const { newState } = WorkersStates.get(uid)
   expect(newState.loaded).toBe(true)
-  expect(newState.workers).toEqual([{ ...worker, cpu: null, memory: null }])
-  expect(newState.visibleWorkers).toEqual([{ ...worker, cpu: null, depth: 1, expanded: false, hasChildren: false, memory: null }])
+  expect(newState.workers).toStrictEqual([{ ...worker, cpu: null, memory: null }])
+  expect(newState.visibleWorkers).toStrictEqual([{ ...worker, cpu: null, depth: 1, expanded: false, hasChildren: false, memory: null }])
   expect(jest.getTimerCount()).toBe(1)
   commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
   expect(WorkersStates.get(uid).oldState).toBe(WorkersStates.get(uid).newState)
   expect(WorkersStates.get(uid).newState.domRendered).toBe(true)
-  expect(commandMap['Workers.diff2'](uid)).toEqual([DiffType.RenderIncremental])
-  expect(commandMap['Workers.render2'](uid, [])).toEqual([])
+  expect(commandMap['Workers.diff2'](uid)).toStrictEqual([DiffType.RenderIncremental])
+  // diff2 always reports an incremental render once the dom is rendered
+  expect(commandMap['Workers.render2'](uid, [])).toStrictEqual([[ViewletCommand.SetPatches, uid, []]])
   commandMap['Workers.dispose'](uid)
   expect(WorkersStates.get(uid)).toBeUndefined()
   expect(jest.getTimerCount()).toBe(0)
@@ -114,11 +116,11 @@ test('patches changed state and emits no patches when the rendered content is un
   await commandMap['Workers.setComponentState'](uid, loadedState)
   const firstUpdate = commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
   expect(firstUpdate[0]?.[0]).toBe(ViewletCommand.SetPatches)
-  expect(firstUpdate[0]?.[2]).not.toEqual([])
+  expect(firstUpdate[0]?.[2]).not.toStrictEqual([])
 
   await commandMap['Workers.setComponentState'](uid, loadedState)
   const unchangedUpdate = commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
-  expect(unchangedUpdate[0]).toEqual([ViewletCommand.SetPatches, uid, []])
+  expect(unchangedUpdate[0]).toStrictEqual([ViewletCommand.SetPatches, uid, []])
 
   const changedState = {
     ...loadedState,
@@ -130,12 +132,12 @@ test('patches changed state and emits no patches when the rendered content is un
   await commandMap['Workers.setComponentState'](uid, changedState)
   const changedUpdate = commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
   expect(changedUpdate[0]?.[0]).toBe(ViewletCommand.SetPatches)
-  expect(changedUpdate[0]?.[2]).not.toEqual([])
+  expect(changedUpdate[0]?.[2]).not.toStrictEqual([])
 
   await commandMap['Workers.setComponentState'](uid, { ...changedState, workers: [] })
   const removedUpdate = commandMap['Workers.render2'](uid, commandMap['Workers.diff2'](uid))
   expect(removedUpdate[0]?.[0]).toBe(ViewletCommand.SetPatches)
-  expect(removedUpdate[0]?.[2]).not.toEqual([])
+  expect(removedUpdate[0]?.[2]).not.toStrictEqual([])
 })
 
 test('resizes without losing loaded content', async () => {
@@ -144,18 +146,21 @@ test('resizes without losing loaded content', async () => {
   const previous = { ...WorkersStates.get(uid).newState, loaded: true, workers: [{ id: '1', memory: 0, name: 'Worker', runtimeName: 'Worker [1]' }] }
   WorkersStates.set(uid, previous, previous)
   await commandMap['Workers.resize'](uid, 20, 30, 450, 300)
-  expect(WorkersStates.get(uid).newState).toEqual({ ...previous, height: 300, width: 450, x: 20, y: 30 })
+  expect(WorkersStates.get(uid).newState).toStrictEqual({ ...previous, height: 300, width: 450, x: 20, y: 30 })
   expect(previous.width).toBe(200)
   const diff = commandMap['Workers.diff2'](uid)
-  expect(diff).toEqual([DiffType.RenderIncremental, DiffType.RenderCss])
-  expect(commandMap['Workers.render2'](uid, diff)).toEqual([
+  expect(diff).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss])
+  expect(commandMap['Workers.render2'](uid, diff)).toStrictEqual([
     [ViewletCommand.SetPatches, uid, expect.any(Array)],
     [ViewletCommand.SetCss, uid, 'width:450px;height:300px;overflow:hidden;'],
   ])
-  expect(commandMap['Workers.diff2'](uid)).toEqual([DiffType.RenderIncremental])
+  expect(commandMap['Workers.diff2'](uid)).toStrictEqual([DiffType.RenderIncremental])
   await commandMap['Workers.resize'](uid, 20, 30, 450, 60)
-  expect(commandMap['Workers.diff2'](uid)).toEqual([DiffType.RenderIncremental, DiffType.RenderCss])
-  expect(commandMap['Workers.render2'](uid, [2])).toEqual([[ViewletCommand.SetCss, uid, 'width:450px;height:60px;overflow:hidden;']])
+  expect(commandMap['Workers.diff2'](uid)).toStrictEqual([DiffType.RenderIncremental, DiffType.RenderCss])
+  expect(commandMap['Workers.render2'](uid, [2])).toStrictEqual([
+    [ViewletCommand.SetCss, uid, 'width:450px;height:60px;overflow:hidden;'],
+    [ViewletCommand.SetPatches, uid, []],
+  ])
 })
 
 test('clears focused selection styling on blur', async () => {
@@ -165,7 +170,7 @@ test('clears focused selection styling on blur', async () => {
 
   await commandMap['Workers.handleBlur'](uid)
 
-  expect(WorkersStates.get(uid).newState).toEqual({ ...state, hasFocus: false })
+  expect(WorkersStates.get(uid).newState).toStrictEqual({ ...state, hasFocus: false })
   const diff = commandMap['Workers.diff2'](uid)
   expect(diff).toContain(DiffType.RenderFocusContext)
   expect(commandMap['Workers.render2'](uid, diff)).toContainEqual(['Viewlet.unsetAdditionalFocus', uid, WhenExpression.FocusWorkers])
@@ -179,7 +184,7 @@ test('exposes and updates the current component state', async () => {
   const updatedState = { ...state, loaded: true, workers: [{ id: '1', memory: 0, name: 'Worker', runtimeName: 'Worker [1]' }] }
   await commandMap['Workers.setComponentState'](uid, updatedState)
 
-  expect(commandMap['Workers.getComponentState'](uid)).toEqual({
+  expect(commandMap['Workers.getComponentState'](uid)).toStrictEqual({
     ...updatedState,
     visibleWorkers: [{ ...updatedState.workers[0], depth: 1, expanded: false, hasChildren: false }],
   })
@@ -258,7 +263,7 @@ test('refresh preserves a sort selection made while worker data is loading', asy
   const { newState } = WorkersStates.get(uid)
   expect(newState.sortColumn).toBe('name')
   expect(newState.sortDirection).toBe(Descending)
-  expect(newState.workers.map((worker) => worker.name)).toEqual(['Zulu', 'Alpha'])
+  expect(newState.workers.map((worker) => worker.name)).toStrictEqual(['Zulu', 'Alpha'])
 })
 
 test('workers are sorted by name ascending when the view opens and refreshes', async () => {
@@ -276,7 +281,7 @@ test('workers are sorted by name ascending when the view opens and refreshes', a
   await commandMap['Workers.refresh'](uid)
   const { newState } = WorkersStates.get(uid)
   expect(newState).toMatchObject({ sortColumn: 'name', sortDirection: Ascending })
-  expect(newState.workers.map((worker) => worker.name)).toEqual(['Alpha', 'Zulu'])
+  expect(newState.workers.map((worker) => worker.name)).toStrictEqual(['Alpha', 'Zulu'])
 })
 
 test('refresh preserves the selected worker by stable id', async () => {
@@ -312,8 +317,8 @@ test('refresh preserves collapse state for workers that remain active', async ()
   })
   await commandMap['Workers.refresh'](uid)
   const { collapsedWorkerIds, visibleWorkers } = WorkersStates.get(uid).newState
-  expect(collapsedWorkerIds).toEqual(['renderer'])
-  expect(visibleWorkers.map(({ id }) => id)).toEqual(['renderer'])
+  expect(collapsedWorkerIds).toStrictEqual(['renderer'])
+  expect(visibleWorkers.map(({ id }) => id)).toStrictEqual(['renderer'])
 })
 
 test('refresh falls back to the first remaining worker when selection disappears', async () => {
@@ -337,7 +342,7 @@ test('sorts memory by default in descending order when its header command is sel
 })
 
 test('registers the sort event handlers without a refresh button handler', () => {
-  expect(commandMap['Workers.renderEventListeners']()).toEqual([
+  expect(commandMap['Workers.renderEventListeners']()).toStrictEqual([
     { name: 13, params: ['handleBlur'], preventDefault: false },
     { name: 8, params: ['focusWorkers'], preventDefault: true },
     {

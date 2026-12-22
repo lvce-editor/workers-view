@@ -12,7 +12,6 @@ export const test: Test = async ({ Command, ContextMenu, expect, KeyBoard, Locat
   const components = await Command.execute<readonly { readonly moduleId: string; readonly uid: number }[]>('ComponentState.getComponents')
   const component = components.find((item) => item.moduleId === 'Workers')
   if (!component) throw new Error('Expected Workers view component to be available')
-  // eslint-disable-next-line e2e/prefer-typed-api -- pinned @lvce-editor/test-with-playwright does not type this fixture call
   const state = await Command.execute<{ readonly workers: readonly unknown[] }>('ComponentState.getState', component.uid)
   const { workers } = state
   const testWorker = {

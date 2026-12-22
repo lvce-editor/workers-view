@@ -50,25 +50,25 @@ test('declares the actual number of root children in every view state', () => {
     getWorkersVirtualDom([], true, PlatformType.Web),
     getWorkersVirtualDom([], true, PlatformType.Web, new Error('Workers unavailable')),
   ]
-  expect(states.map((dom) => dom.at(0)?.childCount)).toEqual([1, 1, 1, 2])
+  expect(states.map((dom) => dom.at(0)?.childCount)).toStrictEqual([1, 1, 1, 2])
 })
 
 test('wraps the table and empty state while keeping errors at the view level', () => {
   const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, new Error('Workers unavailable'), undefined, undefined, worker.id)
-  expect(getDirectChildren(nodes, 'WorkersView').map((node) => node.className)).toEqual(['WorkersViewError', 'WorkersViewTableContainer'])
-  expect(getDirectChildren(nodes, 'WorkersViewTableContainer').map((node) => node.className)).toEqual(['WorkersViewTable'])
+  expect(getDirectChildren(nodes, 'WorkersView').map((node) => node.className)).toStrictEqual(['WorkersViewError', 'WorkersViewTableContainer'])
+  expect(getDirectChildren(nodes, 'WorkersViewTableContainer').map((node) => node.className)).toStrictEqual(['WorkersViewTable'])
   const tableChildren = getDirectChildren(nodes, 'WorkersViewTable')
-  expect(tableChildren.map((node) => node.className)).toEqual([
+  expect(tableChildren.map((node) => node.className)).toStrictEqual([
     'WorkersViewTableHeaderRow',
     'WorkersViewWorkerRow WorkersViewWorkerRowSelected WorkersViewWorkerRowBlurred',
   ])
-  expect(getDirectChildren(nodes, 'WorkersViewWorkerRow').map((node) => node.className)).toEqual([
+  expect(getDirectChildren(nodes, 'WorkersViewWorkerRow').map((node) => node.className)).toStrictEqual([
     'WorkersViewWorkerCell WorkersViewNameCell',
     'WorkersViewWorkerCell',
   ])
 
   const emptyNodes = getWorkersVirtualDom([], true, PlatformType.Web)
-  expect(getDirectChildren(emptyNodes, 'WorkersViewTableContainer').map((node) => node.className)).toEqual([
+  expect(getDirectChildren(emptyNodes, 'WorkersViewTableContainer').map((node) => node.className)).toStrictEqual([
     'WorkersViewTable',
     'WorkersViewEmptyState',
   ])
@@ -76,7 +76,7 @@ test('wraps the table and empty state while keeping errors at the view level', (
 
 test('uses PascalCase class names for every Workers view element', () => {
   const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, new Error('Workers unavailable'))
-  expect(nodes.map((node) => node.className)).toEqual([
+  expect(nodes.map((node) => node.className)).toStrictEqual([
     'WorkersView',
     'WorkersViewError',
     'WorkersViewTableContainer',
@@ -115,7 +115,7 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
     ariaLabel: 'Memory growing at 2.1 kB/s',
     textContent: '↑ 2.1 kB/s',
   })
-  expect(getDirectChildren(growing, 'WorkersViewWorkerRow').map(({ className }) => className)).toEqual([
+  expect(getDirectChildren(growing, 'WorkersViewWorkerRow').map(({ className }) => className)).toStrictEqual([
     'WorkersViewWorkerCell WorkersViewNameCell',
     'WorkersViewWorkerCell',
   ])
@@ -134,14 +134,14 @@ test('renders accessible red growth and green shrinkage rates beside heap usage'
 test('renders sortable headers and exposes the selected sort direction', () => {
   const nodes = getWorkersVirtualDom(visibleWorkers, true, PlatformType.Electron, undefined, 'memory', Descending)
   const headers = nodes.filter((node) => node.className === 'WorkersViewTableHeaderCell')
-  expect(headers.map((header) => header['aria-sort'])).toEqual(['none', 'descending'])
+  expect(headers.map((header) => header['aria-sort'])).toStrictEqual(['none', 'descending'])
   const table = nodes.find((node) => node.className === 'WorkersViewTable')
   const buttons = nodes.filter((node) => node.className === 'WorkersViewTableHeaderButton')
   expect(table?.onClick).toBe(9)
-  expect(buttons.map((button) => button.onClick)).toEqual([undefined, undefined])
-  expect(buttons.map((button) => button.onKeyDown)).toEqual([11, 11])
-  expect(buttons.map((button) => button['data-sortColumn'])).toEqual(['name', 'memory'])
-  expect(nodes.filter((node) => node.className?.startsWith('WorkersViewWorkerRow')).map((row) => row.onClick)).toEqual([12])
+  expect(buttons.map((button) => button.onClick)).toStrictEqual([undefined, undefined])
+  expect(buttons.map((button) => button.onKeyDown)).toStrictEqual([11, 11])
+  expect(buttons.map((button) => button['data-sortColumn'])).toStrictEqual(['name', 'memory'])
+  expect(nodes.filter((node) => node.className?.startsWith('WorkersViewWorkerRow')).map((row) => row.onClick)).toStrictEqual([12])
 })
 
 test('marks the selected worker without rendering an inline context menu', () => {
@@ -192,7 +192,10 @@ test('hides CPU data and keeps only Name and Heap use in Electron by default', (
   const nodes = getWorkersVirtualDom(getVisibleWorkers([{ ...worker, cpu: 70.123 }], []), true, PlatformType.Electron)
   expect(nodes.some((node) => node.textContent === 'CPU (%)')).toBe(false)
   expect(nodes.some((node) => node.textContent === '70.1')).toBe(false)
-  expect(nodes.filter((node) => node.className === 'WorkersViewTableHeaderButton').map((node) => node['data-sortColumn'])).toEqual(['name', 'memory'])
+  expect(nodes.filter((node) => node.className === 'WorkersViewTableHeaderButton').map((node) => node['data-sortColumn'])).toStrictEqual([
+    'name',
+    'memory',
+  ])
   expect(getDirectChildren(nodes, 'WorkersViewTableHeaderRow')).toHaveLength(2)
   expect(getDirectChildren(nodes, 'WorkersViewWorkerRow')).toHaveLength(2)
   expect(getWorkersVirtualDom(visibleWorkers, true, PlatformType.Web).some((node) => node.textContent === 'CPU (%)')).toBe(false)
